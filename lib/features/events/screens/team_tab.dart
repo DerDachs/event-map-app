@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../../data/models/event.dart';
 import '../../../data/models/team.dart';
@@ -10,6 +12,9 @@ import '../../../theme/brand_tokens.dart';
 import '../../../widgets/awning_edge.dart';
 import '../../../widgets/profile_menu.dart';
 import '../../teams/providers/team_provider.dart';
+import '../../location/my_location.dart';
+import '../../teams/logic/invite_link.dart';
+import '../../teams/services/team_location_service.dart';
 import '../../teams/services/team_service.dart';
 import 'package:market_mates/l10n/l10n.dart';
 
@@ -132,6 +137,8 @@ class _TeamView extends ConsumerWidget {
     final uid = ref.read(userProfileProvider).valueOrNull?.uid;
     if (ok != true || uid == null) return;
     try {
+      await ref.read(shareUntilProvider(team.id).notifier).stop();
+      await ref.read(teamLocationServiceProvider).stop(team.id, uid).catchError((_) {});
       await ref.read(teamServiceProvider).leave(team, uid);
     } catch (e) {
       if (context.mounted) _snack(context, context.l10n.teamLeaveFailed('$e'));
@@ -159,9 +166,50 @@ class _TeamView extends ConsumerWidget {
     }
   }
 
+  /// iOS share sheet with a personal link; Messages shows a rich preview
+  /// ("Lena lädt dich ins Team … ein") from the invite page.
+  Future<void> _share(BuildContext context, WidgetRef ref) async {
+    final me = ref.read(userProfileProvider).valueOrNull;
+    final link = inviteUri(
+      code: team.teamCode,
+      from: me?.name?.split(' ').first,
+      team: team.name,
+      market: event.name,
+    );
+    final box = context.findRenderObject() as RenderBox?;
+    await SharePlus.instance.share(ShareParams(
+      uri: link,
+      subject: context.l10n.teamInviteShareSubject,
+      sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+    ));
+  }
+
+  Future<void> _toggleLocation(BuildContext context, WidgetRef ref, bool on) async {
+    final notifier = ref.read(shareUntilProvider(team.id).notifier);
+    if (!on) {
+      await notifier.stop();
+      final uid = ref.read(userProfileProvider).valueOrNull?.uid;
+      if (uid != null) await ref.read(teamLocationServiceProvider).stop(team.id, uid).catchError((_) {});
+      return;
+    }
+    try {
+      await ensureLocationPermission();
+      await notifier.start();
+    } on LocationUnavailable catch (e) {
+      if (!context.mounted) return;
+      _snack(
+        context,
+        e.problem == LocationProblem.serviceOff ? context.l10n.locationServicesOff : context.l10n.locationNotAllowed,
+      );
+    } catch (e) {
+      if (context.mounted) _snack(context, context.l10n.teamShareFailed('$e'));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final shareUntil = ref.watch(shareUntilProvider(team.id));
     final membersAsync = ref.watch(teamMembersProvider(team.members.join(',')));
     final myUid = ref.watch(userProfileProvider).valueOrNull?.uid;
     final isLeader = myUid == team.leaderId;
@@ -195,12 +243,26 @@ class _TeamView extends ConsumerWidget {
                     Text(context.l10n.teamCodeHow,
                         textAlign: TextAlign.center, style: text.bodySmall?.copyWith(color: BrandColors.inkSoft)),
                     const SizedBox(height: 16),
-                    FilledButton.icon(
-                      icon: const Icon(Icons.ios_share),
+                    Builder(
+                      builder: (buttonContext) => FilledButton.icon(
+                        icon: const Icon(Icons.ios_share),
+                        label: Text(context.l10n.teamInviteShare),
+                        onPressed: () => _share(buttonContext, ref),
+                      ),
+                    ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.copy, size: 18),
                       label: Text(context.l10n.teamInviteCopy),
                       onPressed: () {
+                        final me = ref.read(userProfileProvider).valueOrNull;
+                        final link = inviteUri(
+                          code: team.teamCode,
+                          from: me?.name?.split(' ').first,
+                          team: team.name,
+                          market: event.name,
+                        );
                         Clipboard.setData(ClipboardData(
-                          text: context.l10n.teamInviteText(team.name, event.name, team.teamCode),
+                          text: '${context.l10n.teamInviteText(team.name, event.name, team.teamCode)}\n$link',
                         ));
                         _snack(context, context.l10n.teamInviteCopied);
                       },
@@ -263,11 +325,17 @@ class _TeamView extends ConsumerWidget {
         const SizedBox(height: 12),
         Card(
           margin: EdgeInsets.zero,
-          child: ListTile(
-            enabled: false,
-            leading: const Icon(Icons.share_location_outlined),
-            title: Text(context.l10n.teamShareLocation),
-            subtitle: Text(context.l10n.comingSoon),
+          child: SwitchListTile(
+            secondary: Icon(
+              shareUntil != null ? Icons.share_location : Icons.share_location_outlined,
+              color: shareUntil != null ? BrandColors.red : null,
+            ),
+            title: Text(context.l10n.teamShareLocationOn, style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(shareUntil != null
+                ? context.l10n.teamShareLocationActive(DateFormat.Hm().format(shareUntil))
+                : context.l10n.teamShareLocationHint),
+            value: shareUntil != null,
+            onChanged: (on) => _toggleLocation(context, ref, on),
           ),
         ),
         const SizedBox(height: 24),

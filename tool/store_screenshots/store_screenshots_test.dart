@@ -48,6 +48,7 @@ import 'package:market_mates/features/stands/models/stand_style.dart';
 import 'package:market_mates/features/stands/widgets/stand_details_sheet.dart';
 import 'package:market_mates/features/teams/providers/team_provider.dart';
 import 'package:market_mates/l10n/l10n.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:market_mates/providers/state_provider.dart';
 import 'package:market_mates/providers/user_provider.dart';
 import 'package:market_mates/services/user_service.dart';
@@ -579,6 +580,8 @@ Widget Function() _nativeOr(String lang, String name, Widget Function() fallback
 void main() {
   setUpAll(() async {
     HttpOverrides.global = _ImageHttp();
+    // Team tab reads whether the location is shared (off in the screenshots).
+    SharedPreferences.setMockInitialValues({});
     await initializeDateFormatting();
   });
 

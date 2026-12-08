@@ -2,10 +2,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/authentication_provider.dart';
-import '../../../providers/user_provider.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
-import '../../../providers/state_provider.dart';
 import '../../../utils/custom_widgets.dart'; // Utility for reusable components
 import '../../../utils/apple_sign_in_button.dart'; // Apple sign-in button
 import '../services/auth_errors.dart';
@@ -20,6 +18,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>(); // For input validation
+  bool isLoading = false;
 
   @override
   void dispose() {
@@ -31,7 +30,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final authRepository = ref.watch(authRepositoryProvider);
-    final isLoading = ref.watch(loginLoadingProvider);
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -103,33 +101,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       label: context.l10n.loginButton,
                       onPressed: () async {
                         if (_formKey.currentState?.validate() ?? false) {
+                          // Only sign in: the start screen (AuthenticationGate)
+                          // notices the new user, loads the profile and shows
+                          // the next screen. This screen is gone by then.
+                          setState(() => isLoading = true);
                           try {
-                            ref
-                                .read(loginLoadingProvider.notifier)
-                                .state = true;
-
-                            // Perform login
-                            final user = await authRepository.signInWithEmail(
+                            await authRepository.signInWithEmail(
                               _emailController.text.trim(),
                               _passwordController.text,
                             );
-
-                            // Load user profile
-                            await ref
-                                .read(userProfileProvider.notifier)
-                                .loadUserProfile(user.uid);
-
-                            // Navigate to home screen
-                            Navigator.pushReplacementNamed(
-                                context, '/home');
                           } catch (e) {
+                            if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text(authErrorMessage(e, context.l10n))),
                             );
                           } finally {
-                            ref
-                                .read(loginLoadingProvider.notifier)
-                                .state = false;
+                            if (mounted) setState(() => isLoading = false);
                           }
                         }
                       },

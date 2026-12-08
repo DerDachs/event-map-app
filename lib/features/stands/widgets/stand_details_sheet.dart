@@ -9,6 +9,7 @@ import '../../../theme/brand_tokens.dart';
 import '../../../widgets/favorite_heart.dart';
 import '../../favorites/providers/favorite_provider.dart';
 import '../models/stand_style.dart';
+import '../../../widgets/image_viewer.dart';
 
 /// Opens the details of [stand] as a bottom sheet over the market map.
 Future<void> showStandDetails(
@@ -16,6 +17,7 @@ Future<void> showStandDetails(
   required Stand stand,
   required StandStyle style,
   required String marketName,
+  VoidCallback? onNavigate,
 }) =>
     showModalBottomSheet<void>(
       context: context,
@@ -23,7 +25,7 @@ Future<void> showStandDetails(
       showDragHandle: true,
       useSafeArea: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => StandDetailsSheet(stand: stand, style: style, marketName: marketName),
+      builder: (_) => StandDetailsSheet(stand: stand, style: style, marketName: marketName, onNavigate: onNavigate),
     );
 
 /// Name, category, offer and special of a stand, with favourite and a
@@ -32,8 +34,15 @@ class StandDetailsSheet extends StatelessWidget {
   final Stand stand;
   final StandStyle style;
   final String marketName;
+  final VoidCallback? onNavigate;
 
-  const StandDetailsSheet({super.key, required this.stand, required this.style, required this.marketName});
+  const StandDetailsSheet({
+    super.key,
+    required this.stand,
+    required this.style,
+    required this.marketName,
+    this.onNavigate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +56,7 @@ class StandDetailsSheet extends StatelessWidget {
         style: style,
         marketName: marketName,
         controller: controller,
+        onNavigate: onNavigate,
       ),
     );
   }
@@ -59,12 +69,16 @@ class StandDetailsContent extends ConsumerWidget {
   final String marketName;
   final ScrollController? controller;
 
+  /// Starts walking directions to the stand; the button shows only when set.
+  final VoidCallback? onNavigate;
+
   const StandDetailsContent({
     super.key,
     required this.stand,
     required this.style,
     required this.marketName,
     this.controller,
+    this.onNavigate,
   });
 
   @override
@@ -114,11 +128,14 @@ class StandDetailsContent extends ConsumerWidget {
           ),
           if (image != null) ...[
             const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
+            TappableImage(
+              urls: [image],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
+                ),
               ),
             ),
           ],
@@ -180,6 +197,17 @@ class StandDetailsContent extends ConsumerWidget {
             Text(context.l10n.standNoDetails, style: text.bodyMedium?.copyWith(color: BrandColors.inkSoft)),
           ],
           const SizedBox(height: 24),
+          if (onNavigate != null) ...[
+            FilledButton.icon(
+              icon: const Icon(Icons.directions_walk),
+              label: Text(context.l10n.navGuide),
+              onPressed: () {
+                Navigator.pop(context);
+                onNavigate!();
+              },
+            ),
+            const SizedBox(height: 10),
+          ],
           OutlinedButton.icon(
             icon: const Icon(Icons.place_outlined),
             label: Text(context.l10n.standCopyMeet),

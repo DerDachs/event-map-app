@@ -741,4 +741,128 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teamCodeHow =>
       'Friends enter this code under “Team”, then “Join with code”.';
+
+  @override
+  String get navGuide => 'Take me there';
+
+  @override
+  String navTo(String name) {
+    return 'To $name';
+  }
+
+  @override
+  String get navDirection0 => 'north';
+
+  @override
+  String get navDirection1 => 'north-east';
+
+  @override
+  String get navDirection2 => 'east';
+
+  @override
+  String get navDirection3 => 'south-east';
+
+  @override
+  String get navDirection4 => 'south';
+
+  @override
+  String get navDirection5 => 'south-west';
+
+  @override
+  String get navDirection6 => 'west';
+
+  @override
+  String get navDirection7 => 'north-west';
+
+  @override
+  String navDistance(String distance, String direction) {
+    return '$distance $direction';
+  }
+
+  @override
+  String get navArrived => 'You’re there!';
+
+  @override
+  String get navWaitingForLocation => 'Finding your location …';
+
+  @override
+  String get navStop => 'Stop';
+
+  @override
+  String get navOpenMaps => 'Open in Apple Maps';
+
+  @override
+  String get locationServicesOff =>
+      'Location services are off. Turn them on in Settings.';
+
+  @override
+  String get locationNotAllowed =>
+      'Market Mate isn’t allowed to use your location. You can change this in Settings.';
+
+  @override
+  String get openSystemSettings => 'Settings';
+
+  @override
+  String get teamShareLocationOn => 'Share location with the team';
+
+  @override
+  String get teamShareLocationHint =>
+      'Your team sees you on the market map while the app is open – for 4 hours at most.';
+
+  @override
+  String teamShareLocationActive(String time) {
+    return 'Shared until $time';
+  }
+
+  @override
+  String teamFriendsOnMap(String count) {
+    return '$count from your team on the map';
+  }
+
+  @override
+  String teamFriendSeen(String minutes) {
+    return '$minutes min ago';
+  }
+
+  @override
+  String get teamFriendSeenNow => 'just now';
+
+  @override
+  String get teamFriendHint => 'Shares their location with your team';
+
+  @override
+  String teamShareFailed(String error) {
+    return 'Couldn’t share your location: $error';
+  }
+
+  @override
+  String get teamInviteShare => 'Invite friends';
+
+  @override
+  String get teamInviteShareSubject => 'Join my team on Market Mate';
+
+  @override
+  String get inviteJoinTitle => 'Team invitation';
+
+  @override
+  String inviteJoinText(String team, String market) {
+    return 'Do you want to join the team “$team” at $market?';
+  }
+
+  @override
+  String get inviteJoinAction => 'Join';
+
+  @override
+  String get inviteNotFound =>
+      'This invitation is no longer valid. Ask for a new link.';
+
+  @override
+  String get inviteAlreadyMember => 'You’re already in this team.';
+
+  @override
+  String get inviteOtherTeam =>
+      'You’re already in another team at this market. Leave it first.';
+
+  @override
+  String get imageOpen => 'Enlarge picture';
 }
