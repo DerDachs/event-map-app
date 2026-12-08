@@ -530,5 +530,6 @@
   "inviteJoinAction": "Beitreten",
   "inviteNotFound": "Diese Einladung ist nicht mehr gültig. Frag nach einem neuen Link.",
   "inviteAlreadyMember": "Du bist schon in diesem Team.",
-  "inviteOtherTeam": "Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst."
+  "inviteOtherTeam": "Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst.",
+  "imageOpen": "Bild vergrößern"
 }

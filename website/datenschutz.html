@@ -27,7 +27,7 @@
       bzw. mit einem Datenschutz-Generator vervollständigen. Gelb markierte Angaben ersetzen.</span></p>
 
     <h2>1. Verantwortlicher</h2>
-    <p><span class="todo">Name, Anschrift, E-Mail (wie im Impressum)</span></p>
+    <p><span class="todo">Name, Anschrift</span> (wie im Impressum)<br>E-Mail: <a href="mailto:info@cellarworks.dev">info@cellarworks.dev</a></p>
 
     <h2>2. Diese Webseite</h2>
     <p>Die Webseite wird über Cloudflare (Cloudflare, Inc., USA) bereitgestellt. Beim Aufruf verarbeitet der
@@ -38,19 +38,42 @@
       verwendet kein Tracking.</p>
 
     <h2>3. Die App Market Mate</h2>
+    <p>Market Mate nutzt Firebase (Google Ireland Ltd., Dublin; Mutterkonzern Google LLC, USA) für Anmeldung,
+      Datenbank (Cloud Firestore), Bildspeicher (Cloud Storage) und Server-Funktionen (Cloud Functions, Region
+      Frankfurt). Google ist nach dem EU-US Data Privacy Framework zertifiziert; zusätzlich gelten die
+      EU-Standardvertragsklauseln. Die App enthält kein Tracking, keine Werbung und keine Analyse-Tools.</p>
     <ul>
-      <li><strong>Konto:</strong> E-Mail-Adresse bzw. Apple-ID-Kennung, Name und gewählter Avatar – zur Anmeldung und
-        Anzeige im Team (Firebase Authentication und Cloud Firestore, Google).</li>
-      <li><strong>Standort:</strong> Nur nach deiner Zustimmung und nur während der Nutzung, um deine Position auf der
-        Marktkarte anzuzeigen. <span class="todo">Bei Einführung der Standortfreigabe im Team ergänzen.</span></li>
-      <li><strong>Karten:</strong> Die Kartendarstellung erfolgt über Google Maps (Google).</li>
-      <li><strong>Teams und Favoriten:</strong> Teamzugehörigkeit und gemerkte Stände werden in deinem Konto gespeichert.</li>
+      <li><strong>Konto:</strong> E-Mail-Adresse bzw. Apple-ID-Kennung (bei „Mit Apple anmelden“ ggf. die anonyme
+        Weiterleitungsadresse von Apple), Name, freiwillig das Alter und der gewählte Avatar – zur Anmeldung und
+        Anzeige im Team (Art. 6 Abs. 1 lit. b DSGVO).</li>
+      <li><strong>Eigener Standort:</strong> Nur nach deiner Zustimmung in den iOS-Einstellungen und nur, solange die
+        App geöffnet ist. Er wird auf dem Gerät verwendet, um deine Position auf der Marktkarte zu zeigen und dich zu
+        Fuß zu einem Stand zu führen. Ohne Standortfreigabe im Team verlässt er dein Gerät nicht.</li>
+      <li><strong>Standort im Team teilen:</strong> Nur wenn du es im Team selbst einschaltest. Dann speichern wir
+        deine aktuelle Position mit Name, Avatar und Zeitpunkt, damit die Mitglieder deines Teams dich auf der
+        Karte sehen – niemand sonst hat Zugriff. Das Teilen endet nach spätestens 4 Stunden oder wenn du es
+        ausschaltest bzw. das Team verlässt; die Position wird dann gelöscht. Im Hintergrund wird kein Standort
+        übertragen (Art. 6 Abs. 1 lit. a DSGVO, jederzeit widerrufbar).</li>
+      <li><strong>Navigation:</strong> Der Weg zum Stand wird in der App berechnet. Tippst du auf „In Apple Karten öffnen“,
+        werden Ziel und Start an Apple Karten übergeben; dort gelten die Datenschutzbestimmungen von Apple.</li>
+      <li><strong>Team-Einladungen:</strong> Teilst du eine Einladung, enthält der Link den Team-Code, deinen
+        Vornamen, den Teamnamen und den Markt, damit die Vorschau im Chat persönlich ist. Der Link wird über diese
+        Webseite (Cloudflare) aufgerufen; wir speichern dabei nichts. Wer den Link oder Code hat, kann dem Team
+        beitreten – teile ihn also nur mit Menschen, die du dabeihaben möchtest. Mit „Neuen Code erzeugen“ wird ein alter
+        Link ungültig.</li>
+      <li><strong>Karten:</strong> Die Kartendarstellung erfolgt über Google Maps (Google). Dabei werden technisch
+        notwendige Daten wie IP-Adresse und der angezeigte Kartenausschnitt an Google übertragen.</li>
+      <li><strong>Teams, Märkte und Favoriten:</strong> Teamzugehörigkeit, besuchte Märkte und gemerkte Stände
+        werden in deinem Konto gespeichert. Einstellungen wie Sprache oder Saison-Design liegen nur auf deinem Gerät.</li>
       <li><strong>Veranstalter:</strong> Wer einen Lageplan hochlädt, bestätigt vorher, dass er ihn verwenden darf.
-        Der Plan wird gespeichert, zur automatischen Erkennung der Stände an Anthropic (Claude API) übermittelt und
-        den Besuchern der App angezeigt; Orientierungspunkte werden über die Google Geocoding API verortet. Wir
-        speichern, wer die Einwilligung wann und für welche Textfassung erteilt hat (Art. 6 Abs. 1 lit. a bzw. b
-        DSGVO). Die Einwilligung lässt sich jederzeit widerrufen, der Markt wird dann entfernt. Lagepläne enthalten
-        in der Regel keine personenbezogenen Daten.</li>
+        Der Plan und eine eingefügte Standliste werden gespeichert, zur automatischen Erkennung der Stände an
+        Anthropic (Claude API, Anthropic PBC, USA) übermittelt und den Besuchern der App angezeigt;
+        Orientierungspunkte werden über die Google Geocoding API verortet. Anthropic verwendet die über die API
+        übermittelten Inhalte nicht zum Training. Wir speichern, wer die Einwilligung wann und für welche
+        Textfassung erteilt hat (Art. 6 Abs. 1 lit. a bzw. b DSGVO). Die Einwilligung lässt sich jederzeit
+        widerrufen, der Markt wird dann entfernt. Lagepläne enthalten in der Regel keine personenbezogenen Daten.</li>
+      <li><strong>Web-App:</strong> Die Browser-Version (z. B. für Android) wird ebenfalls über Cloudflare
+        ausgeliefert und nutzt dieselben Firebase-Dienste; zur Anmeldung speichert der Browser die Sitzung lokal.</li>
       <li><strong>Beispielmarkt:</strong> Der Markt „Lichterdorf Musterstadt“ in der App ist erfunden und enthält
         keine Daten Dritter.</li>
     </ul>
@@ -59,13 +82,20 @@
     <p><strong>Konto:</strong> Löschst du dein Konto in der App (Profil, „Konto löschen“), entfernen wir dein Profil
       mit Avatar und Favoriten, deine Teamzugehörigkeit, deine Teilnahme an Märkten und dein Anmeldekonto. Teams
       bleiben für die übrigen Mitglieder bestehen.</p>
+    <p><strong>Geteilter Standort:</strong> höchstens 4 Stunden; beim Ausschalten oder Verlassen des Teams sofort.</p>
     <p><strong>Märkte und Lagepläne:</strong> Wir speichern sie, bis die Einwilligung widerrufen wird oder wir den
       Markt entfernen.</p>
-    <p><span class="todo">Speicherdauer der Server-Protokolle laut Hosting-Anbieter ergänzen.</span></p>
+    <p><strong>Server-Protokolle:</strong> Für Webseite und Web-App haben wir keine Zugriffsprotokolle aktiviert.
+      Cloudflare und Google verarbeiten Verbindungsdaten zur Auslieferung und zum Schutz vor Missbrauch nach ihren
+      eigenen Vorgaben.</p>
 
     <h2>5. Deine Rechte</h2>
     <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit
-      und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde.</p>
+      und Widerspruch sowie das Recht auf Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Eine erteilte
+      Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Schreib uns dafür an
+      <a href="mailto:info@cellarworks.dev">info@cellarworks.dev</a>.</p>
+
+    <p><small>Stand: Dezember 2026</small></p>
   </main>
   <footer class="site-footer">
     <div class="wrap">

@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../providers/user_provider.dart';
 import '../services/authentication_service.dart';
 import 'package:market_mates/l10n/l10n.dart';
 
@@ -54,21 +53,10 @@ class AuthRepository {
   void handleAppleSignIn(BuildContext context, WidgetRef ref) async {
     final user = await signInWithApple();
 
-    if (user != null) {
-      final userProfileNotifier = ref.read(userProfileProvider.notifier);
-
-      // Check if the user profile exists
-      final profileExists = await userProfileNotifier.doesUserProfileExist(user.uid);
-
-      if (!profileExists) {
-        // Redirect to profile initialization if necessary
-        Navigator.pushNamed(context, '/', arguments: user);
-      } else {
-        // Load the profile and navigate to home
-        await userProfileNotifier.loadUserProfile(user.uid);
-        Navigator.pushReplacementNamed(context, '/home');
-      }
-    } else {
+    // On success the start screen (AuthenticationGate) takes over: it loads
+    // the profile and shows the profile setup or the home screen. Navigating
+    // from here raced with it and could leave a spinner on screen.
+    if (user == null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(context.l10n.appleSignInFailed)),
       );

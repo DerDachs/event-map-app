@@ -9,6 +9,7 @@ import '../../../theme/brand_tokens.dart';
 import '../../../widgets/favorite_heart.dart';
 import '../../favorites/providers/favorite_provider.dart';
 import '../models/stand_style.dart';
+import '../../../widgets/image_viewer.dart';
 
 /// Opens the details of [stand] as a bottom sheet over the market map.
 Future<void> showStandDetails(
@@ -127,11 +128,14 @@ class StandDetailsContent extends ConsumerWidget {
           ),
           if (image != null) ...[
             const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
+            TappableImage(
+              urls: [image],
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox()),
+                ),
               ),
             ),
           ],

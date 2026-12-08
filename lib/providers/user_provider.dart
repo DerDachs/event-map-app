@@ -17,7 +17,9 @@ class UserProfileNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
   Future<void> loadUserProfile(String uid) async {
     try {
       state = const AsyncValue.loading(); // Set the state to loading
-      final profile = await _userService.fetchUserProfile(uid); // Fetch profile using _userService
+      // A hanging request (bad network, first start) must not leave the start
+      // screen spinning forever – after the timeout it offers a retry.
+      final profile = await _userService.fetchUserProfile(uid).timeout(const Duration(seconds: 20));
       state = AsyncValue.data(profile); // Set the state to data with the fetched profile
     } catch (e, stackTrace) {
       state = AsyncValue.error(e, stackTrace); // Handle errors

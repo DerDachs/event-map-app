@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/models/profile.dart';
 import '../../../providers/user_provider.dart';
-import '../../../screens/profile_initialization_screen.dart';
 import '../providers/authentication_provider.dart';
 import '../services/auth_errors.dart';
 import 'package:market_mates/l10n/l10n.dart';
@@ -47,7 +46,7 @@ class RegisterScreen extends ConsumerWidget {
                   await ref.read(userProfileProvider.notifier).saveUserProfile(
                     UserProfile(
                       uid: user.uid,
-                      email: user.email!,
+                      email: user.email ?? '',
                       name: null, // Initially blank
                       age: null,
                       profilePicture: null,
@@ -57,16 +56,10 @@ class RegisterScreen extends ConsumerWidget {
                   );
 
                   // Navigate to Profile Initialization Screen
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ProfileInitializationScreen(
-                        uid: user.uid,
-                        email: user.email!,
-                      ),
-                    ),
-                  );
+                  // The start screen below already shows the profile setup.
+                  if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
                 } catch (e) {
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(authErrorMessage(e, context.l10n))),
                   );

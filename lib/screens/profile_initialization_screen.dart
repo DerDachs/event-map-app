@@ -109,9 +109,11 @@ class _ProfileInitializationScreenState extends ConsumerState<ProfileInitializat
                   // Save the profile to Firestore
                   await userProfileNotifier.saveUserProfile(profile);
 
-                  // Navigate to HomeScreen
-                  Navigator.pushReplacementNamed(context, '/home');
+                  // The start screen switches to home by itself; close
+                  // anything pushed on top of it.
+                  if (context.mounted) Navigator.of(context).popUntil((route) => route.isFirst);
                 } catch (e) {
+                  if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(content: Text(context.l10n.saveFailed('$e'))),
                   );

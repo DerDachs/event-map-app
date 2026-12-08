@@ -245,5 +245,6 @@
   "inviteJoinAction": "Join",
   "inviteNotFound": "This invitation is no longer valid. Ask for a new link.",
   "inviteAlreadyMember": "You’re already in this team.",
-  "inviteOtherTeam": "You’re already in another team at this market. Leave it first."
+  "inviteOtherTeam": "You’re already in another team at this market. Leave it first.",
+  "imageOpen": "Enlarge picture"
 }

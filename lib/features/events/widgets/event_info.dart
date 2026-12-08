@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../data/models/event.dart';
 import '../../../utils/formatters.dart';
 import 'package:market_mates/l10n/l10n.dart';
+import '../../../widgets/image_viewer.dart';
 
 /// Dates, pictures and practical information about a market. Used on the
 /// detail page before joining and in the "Infos" tab afterwards.
@@ -37,16 +38,20 @@ class EventInfo extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               itemCount: event.images.length,
               separatorBuilder: (_, __) => const SizedBox(width: 12),
-              itemBuilder: (context, i) => ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.network(
-                  event.images[i].url,
-                  width: event.images.length == 1 ? MediaQuery.of(context).size.width - 32 : 300,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 300,
-                    color: Colors.black12,
-                    child: const Icon(Icons.image_not_supported_outlined),
+              itemBuilder: (context, i) => TappableImage(
+                urls: [for (final image in event.images) image.url],
+                index: i,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    event.images[i].url,
+                    width: event.images.length == 1 ? MediaQuery.of(context).size.width - 32 : 300,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 300,
+                      color: Colors.black12,
+                      child: const Icon(Icons.image_not_supported_outlined),
+                    ),
                   ),
                 ),
               ),
