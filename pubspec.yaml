@@ -68,6 +68,8 @@ dependencies:
 # parseOtoolArchitectureSections). Remove once Flutter handles it.
 dependency_overrides:
   shared_preferences_foundation: 2.5.7
+  # Same problem, pulled in through share_plus → path_provider.
+  path_provider_foundation: 2.4.1
 
 dev_dependencies:
   flutter_test:
