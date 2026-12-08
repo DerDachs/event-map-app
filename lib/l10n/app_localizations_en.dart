@@ -862,4 +862,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inviteOtherTeam =>
       'You’re already in another team at this market. Leave it first.';
+
+  @override
+  String get imageOpen => 'Enlarge picture';
 }

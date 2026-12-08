@@ -1570,6 +1570,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst.'**
   String get inviteOtherTeam;
+
+  /// No description provided for @imageOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild vergrößern'**
+  String get imageOpen;
 }
 
 class _AppLocalizationsDelegate

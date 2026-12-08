@@ -867,4 +867,7 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get inviteOtherTeam =>
       'Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst.';
+
+  @override
+  String get imageOpen => 'Bild vergrößern';
 }
