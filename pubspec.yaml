@@ -59,7 +59,7 @@ dependencies:
   # Location for team sharing and walking to a stand (foreground only).
   geolocator: ^14.0.2
   # iOS share sheet for team invitations.
-  share_plus: ^13.0.0
+  share_plus: ^12.0.2
   # Opens the app from invitation links (marketmate://join?code=…).
   app_links: ^6.4.1
 
