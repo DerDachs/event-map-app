@@ -441,5 +441,94 @@
       }
     }
   },
-  "teamCodeHow": "Freunde geben diesen Code unter „Team“ bei „Mit Code beitreten“ ein."
+  "teamCodeHow": "Freunde geben diesen Code unter „Team“ bei „Mit Code beitreten“ ein.",
+  "navGuide": "Hinführen",
+  "navTo": "Zu {name}",
+  "@navTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navDirection0": "nach Norden",
+  "navDirection1": "nach Nordosten",
+  "navDirection2": "nach Osten",
+  "navDirection3": "nach Südosten",
+  "navDirection4": "nach Süden",
+  "navDirection5": "nach Südwesten",
+  "navDirection6": "nach Westen",
+  "navDirection7": "nach Nordwesten",
+  "navDistance": "{distance} {direction}",
+  "@navDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "navArrived": "Du bist da!",
+  "navWaitingForLocation": "Suche deinen Standort …",
+  "navStop": "Beenden",
+  "navOpenMaps": "In Apple Karten öffnen",
+  "locationServicesOff": "Ortungsdienste sind aus. Schalte sie in den Einstellungen ein.",
+  "locationNotAllowed": "Market Mate darf deinen Standort nicht nutzen. Du kannst das in den Einstellungen ändern.",
+  "openSystemSettings": "Einstellungen",
+  "teamShareLocationOn": "Standort mit dem Team teilen",
+  "teamShareLocationHint": "Dein Team sieht dich auf der Marktkarte, solange die App offen ist – höchstens 4 Stunden.",
+  "teamShareLocationActive": "Geteilt bis {time} Uhr",
+  "@teamShareLocationActive": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "teamFriendsOnMap": "{count} aus deinem Team auf der Karte",
+  "@teamFriendsOnMap": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "teamFriendSeen": "vor {minutes} Min.",
+  "@teamFriendSeen": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "teamFriendSeenNow": "gerade eben",
+  "teamFriendHint": "Teilt seinen Standort mit eurem Team",
+  "teamShareFailed": "Standort konnte nicht geteilt werden: {error}",
+  "@teamShareFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "teamInviteShare": "Freunde einladen",
+  "teamInviteShareSubject": "Komm in mein Team bei Market Mate",
+  "inviteJoinTitle": "Einladung ins Team",
+  "inviteJoinText": "Möchtest du dem Team „{team}“ auf dem {market} beitreten?",
+  "@inviteJoinText": {
+    "placeholders": {
+      "team": {
+        "type": "String"
+      },
+      "market": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteJoinAction": "Beitreten",
+  "inviteNotFound": "Diese Einladung ist nicht mehr gültig. Frag nach einem neuen Link.",
+  "inviteAlreadyMember": "Du bist schon in diesem Team.",
+  "inviteOtherTeam": "Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst."
 }

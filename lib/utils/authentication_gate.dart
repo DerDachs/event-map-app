@@ -5,6 +5,7 @@ import '../../providers/user_provider.dart';
 import '../features/auth/providers/authentication_provider.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/onboarding/onboarding.dart';
+import '../features/teams/widgets/invite_listener.dart';
 import '../screens/home_screen.dart';
 import '../screens/profile_initialization_screen.dart';
 import 'package:market_mates/l10n/l10n.dart';
@@ -65,7 +66,7 @@ class _AuthenticationGateState extends ConsumerState<AuthenticationGate> {
               if (hasLoadedProfile == false || profile == null || profile.name == null || profile.profilePicture == null) {
                 return ProfileInitializationScreen(uid: user.uid, email: user.email!);
               } else {
-                return HomeScreen();
+                return InviteListener(child: HomeScreen());
               }
             },
             loading: () => Scaffold(body: Center(child: CircularProgressIndicator())),

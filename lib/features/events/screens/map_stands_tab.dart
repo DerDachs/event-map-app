@@ -5,7 +5,9 @@ import 'dart:ui' as ui;
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/models/category.dart';
 import '../../../data/models/event.dart';
@@ -13,7 +15,14 @@ import '../../../data/models/stand.dart';
 import '../../../providers/category_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../theme/brand_tokens.dart';
+import '../../../providers/user_provider.dart';
 import '../../favorites/providers/favorite_provider.dart';
+import '../../location/my_location.dart';
+import '../../navigation/logic/geo_math.dart';
+import '../../teams/models/team_location.dart';
+import '../../teams/providers/team_provider.dart';
+import '../../teams/services/team_location_service.dart';
+import '../../teams/widgets/avatar_marker.dart';
 import '../../feed/logic/home_feed.dart';
 import '../../market_builder/widgets/category_marker.dart';
 import '../../market_editor/widgets/edit_market_button.dart';
@@ -56,6 +65,13 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
 
   /// Collapsed height of the bottom sheet, as a share of the screen.
   double _minSheet = 0.22;
+
+  /// Where the user is being guided to; null when not navigating.
+  _NavTarget? _nav;
+  bool _navFitted = false;
+
+  Set<Marker> _friendMarkers = {};
+  String _friendKey = '';
 
   @override
   void dispose() {
@@ -119,7 +135,157 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
     if (_sheetController.isAttached && _sheetController.size > _minSheet + 0.05) {
       _sheetController.animateTo(_minSheet, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
     }
-    showStandDetails(context, stand: stand, style: style, marketName: widget.event.name);
+    showStandDetails(
+      context,
+      stand: stand,
+      style: style,
+      marketName: widget.event.name,
+      onNavigate: stand.eventLatitude == null
+          ? null
+          : () => _startNav(stand.name, LatLng(stand.eventLatitude!, stand.eventLongitude!)),
+    );
+  }
+
+  /// Guides the user to [target]: a dashed line from their position, distance
+  /// and direction on top. [friendUid] makes the target follow a team member.
+  Future<void> _startNav(String name, LatLng target, {String? friendUid}) async {
+    try {
+      await ensureLocationPermission();
+    } on LocationUnavailable catch (e) {
+      _showLocationProblem(e.problem);
+      return;
+    }
+    if (!mounted) return;
+    if (_sheetController.isAttached) {
+      _sheetController.animateTo(_minSheet, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    }
+    setState(() {
+      _nav = _NavTarget(name, target, friendUid);
+      _navFitted = false;
+    });
+  }
+
+  void _stopNav() => setState(() => _nav = null);
+
+  void _showLocationProblem(LocationProblem problem) {
+    final l = context.l10n;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(problem == LocationProblem.serviceOff ? l.locationServicesOff : l.locationNotAllowed),
+      action: SnackBarAction(
+        label: l.openSystemSettings,
+        onPressed: () => problem == LocationProblem.serviceOff
+            ? Geolocator.openLocationSettings()
+            : Geolocator.openAppSettings(),
+      ),
+    ));
+  }
+
+  /// Walking directions in Apple Maps, for longer ways to the market.
+  Future<void> _openInMaps(LatLng target, String name) => launchUrl(
+        Uri.https('maps.apple.com', '/', {
+          'daddr': '${target.latitude},${target.longitude}',
+          'dirflg': 'w',
+          'q': name,
+        }),
+        mode: LaunchMode.externalApplication,
+      );
+
+  /// Shows both the user and the target once, when navigation starts.
+  void _fitNav(LatLng me, LatLng target) {
+    if (_navFitted || _map == null) return;
+    _navFitted = true;
+    _map!.animateCamera(CameraUpdate.newLatLngBounds(
+      LatLngBounds(
+        southwest: LatLng(math.min(me.latitude, target.latitude), math.min(me.longitude, target.longitude)),
+        northeast: LatLng(math.max(me.latitude, target.latitude), math.max(me.longitude, target.longitude)),
+      ),
+      80,
+    ));
+  }
+
+  Future<void> _buildFriendMarkers(List<TeamLocation> friends) async {
+    final key = friends
+        .map((f) => '${f.uid}:${f.latitude.toStringAsFixed(5)},${f.longitude.toStringAsFixed(5)}:${f.avatar}')
+        .join('|');
+    if (key == _friendKey) return;
+    _friendKey = key;
+    final markers = <Marker>{};
+    for (final f in friends) {
+      markers.add(Marker(
+        markerId: MarkerId('friend-${f.uid}'),
+        position: LatLng(f.latitude, f.longitude),
+        icon: await avatarMarker(f.avatar, f.name),
+        anchor: const Offset(0.5, 0.3),
+        zIndexInt: 5,
+        onTap: () => _showFriend(f),
+      ));
+    }
+    if (mounted && key == _friendKey) setState(() => _friendMarkers = markers);
+  }
+
+  void _fitToFriends(List<TeamLocation> friends) {
+    if (_map == null || friends.isEmpty) return;
+    final pts = [for (final f in friends) LatLng(f.latitude, f.longitude)];
+    if (pts.length == 1) {
+      _map!.animateCamera(CameraUpdate.newLatLngZoom(pts.first, 18));
+      return;
+    }
+    _map!.animateCamera(CameraUpdate.newLatLngBounds(
+      LatLngBounds(
+        southwest: LatLng(pts.map((p) => p.latitude).reduce(math.min), pts.map((p) => p.longitude).reduce(math.min)),
+        northeast: LatLng(pts.map((p) => p.latitude).reduce(math.max), pts.map((p) => p.longitude).reduce(math.max)),
+      ),
+      80,
+    ));
+  }
+
+  void _showFriend(TeamLocation friend) {
+    final l = context.l10n;
+    final minutes = DateTime.now().difference(friend.updatedAt).inMinutes;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: BrandColors.sand,
+                  backgroundImage: friend.avatar != null && friend.avatar!.startsWith('assets/')
+                      ? AssetImage(friend.avatar!)
+                      : null,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(friend.name, style: brandDisplay(28)),
+                    Text(
+                      '${l.teamFriendHint} · ${minutes < 1 ? l.teamFriendSeenNow : l.teamFriendSeen('$minutes')}',
+                      style: const TextStyle(color: BrandColors.inkSoft),
+                    ),
+                  ]),
+                ),
+              ]),
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                icon: const Icon(Icons.directions_walk),
+                label: Text(l.navTo(friend.name.split(' ').first)),
+                onPressed: () {
+                  Navigator.pop(context);
+                  _startNav(friend.name.split(' ').first, LatLng(friend.latitude, friend.longitude),
+                      friendUid: friend.uid);
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _fitToStands(List<Stand> stands) {
@@ -196,6 +362,34 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
     final stands = standsAsync.valueOrNull ?? const <Stand>[];
 
     if (standsAsync.isLoading == false) _buildMarkers(stands, categories);
+
+    // Team members who share their position (without yourself).
+    final team = ref.watch(myTeamProvider(widget.event.id)).valueOrNull;
+    final myUid = ref.watch(userProfileProvider).valueOrNull?.uid;
+    final now = DateTime.now();
+    final friends = team == null
+        ? const <TeamLocation>[]
+        : [
+            for (final f in ref.watch(teamLocationsProvider(team.id)).valueOrNull ?? const <TeamLocation>[])
+              if (f.uid != myUid && f.isLive(now)) f,
+          ];
+    _buildFriendMarkers(friends);
+
+    // Navigation: own position, target (follows a friend), distance.
+    final nav = _nav;
+    final Position? me = nav == null ? null : ref.watch(myPositionProvider).valueOrNull;
+    LatLng? navTarget = nav?.position;
+    if (nav?.friendUid != null) {
+      final f = friends.where((f) => f.uid == nav!.friendUid).firstOrNull;
+      if (f != null) navTarget = LatLng(f.latitude, f.longitude);
+    }
+    double? navDistance, navBearing;
+    if (me != null && navTarget != null) {
+      navDistance = distanceMeters(me.latitude, me.longitude, navTarget.latitude, navTarget.longitude);
+      navBearing = bearingDegrees(me.latitude, me.longitude, navTarget.latitude, navTarget.longitude);
+      final from = LatLng(me.latitude, me.longitude), to = navTarget;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _fitNav(from, to));
+    }
     final styles = <String, StandStyle>{};
     final counts = <String, int>{};
     for (final s in stands) {
@@ -223,13 +417,25 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
             }
           },
           onTap: (_) => setState(() => _selectedStandId = null),
-          markers: _markers,
+          markers: {..._markers, ..._friendMarkers},
+          polylines: {
+            if (me != null && navTarget != null)
+              Polyline(
+                polylineId: const PolylineId('nav'),
+                points: [LatLng(me.latitude, me.longitude), navTarget],
+                color: BrandColors.red,
+                width: 5,
+                patterns: [PatternItem.dash(18), PatternItem.gap(10)],
+              ),
+          },
           groundOverlays: {if (_showPlan && _planOverlay != null) _planOverlay!},
           myLocationEnabled: true,
           myLocationButtonEnabled: false,
           mapToolbarEnabled: false,
           zoomControlsEnabled: false,
           tiltGesturesEnabled: false,
+          // North stays up while guiding, so the direction arrow is right.
+          rotateGesturesEnabled: nav == null,
           padding: EdgeInsets.only(top: 140, bottom: screenHeight * minSheet),
         ),
         // Back, search, filters
@@ -239,7 +445,18 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
           top: 0,
           child: SafeArea(
             bottom: false,
-            child: Column(
+            child: nav != null
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                    child: _NavBanner(
+                      name: nav.name,
+                      distance: navDistance,
+                      bearing: navBearing,
+                      onStop: _stopNav,
+                      onMaps: () => _openInMaps(navTarget ?? nav.position, nav.name),
+                    ),
+                  )
+                : Column(
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
@@ -273,6 +490,19 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     children: [
+                      if (friends.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: ActionChip(
+                            avatar: const Icon(Icons.groups, size: 18, color: BrandColors.white),
+                            label: Text(context.l10n.teamFriendsOnMap('${friends.length}')),
+                            labelStyle: const TextStyle(color: BrandColors.white, fontWeight: FontWeight.w600),
+                            backgroundColor: BrandColors.red,
+                            side: BorderSide.none,
+                            shape: const StadiumBorder(),
+                            onPressed: () => _fitToFriends(friends),
+                          ),
+                        ),
                       for (final style in styles.values)
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -638,6 +868,103 @@ class _MarketSheet extends ConsumerWidget {
           ],
           const SizedBox(height: 32),
         ],
+      ),
+    );
+  }
+}
+
+
+class _NavTarget {
+  final String name;
+  final LatLng position;
+  final String? friendUid;
+
+  const _NavTarget(this.name, this.position, this.friendUid);
+}
+
+/// Top banner while guiding: arrow in the walking direction, target,
+/// distance – or "You're there!".
+class _NavBanner extends StatelessWidget {
+  final String name;
+  final double? distance;
+  final double? bearing;
+  final VoidCallback onStop;
+  final VoidCallback onMaps;
+
+  const _NavBanner({
+    required this.name,
+    required this.distance,
+    required this.bearing,
+    required this.onStop,
+    required this.onMaps,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final arrived = distance != null && distance! <= arrivalMeters;
+    final directions = [
+      l.navDirection0, l.navDirection1, l.navDirection2, l.navDirection3,
+      l.navDirection4, l.navDirection5, l.navDirection6, l.navDirection7,
+    ];
+    final separator = Localizations.localeOf(context).languageCode == 'de' ? ',' : '.';
+    final subtitle = distance == null
+        ? l.navWaitingForLocation
+        : arrived
+            ? l.navArrived
+            : l.navDistance(formatDistance(distance!, decimalSeparator: separator), directions[compassIndex(bearing!)]);
+
+    return Material(
+      color: BrandColors.white,
+      elevation: 3,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(10, 10, 4, 10),
+        child: Row(children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: arrived ? BrandColors.green : BrandColors.red,
+              shape: BoxShape.circle,
+            ),
+            child: distance == null
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: CircularProgressIndicator(strokeWidth: 2.5, color: BrandColors.white),
+                  )
+                : arrived
+                    ? const Icon(Icons.check, color: BrandColors.white, size: 28)
+                    : AnimatedRotation(
+                        turns: (bearing ?? 0) / 360,
+                        duration: const Duration(milliseconds: 300),
+                        child: const Icon(Icons.navigation, color: BrandColors.white, size: 26),
+                      ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l.navTo(name),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: BrandColors.ink)),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: arrived ? FontWeight.w700 : FontWeight.w500,
+                      color: arrived ? BrandColors.green : BrandColors.inkSoft,
+                    )),
+              ],
+            ),
+          ),
+          IconButton(tooltip: l.navOpenMaps, icon: const Icon(Icons.map_outlined), onPressed: onMaps),
+          IconButton(tooltip: l.navStop, icon: const Icon(Icons.close), onPressed: onStop),
+        ]),
       ),
     );
   }

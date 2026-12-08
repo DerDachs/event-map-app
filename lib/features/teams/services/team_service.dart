@@ -68,6 +68,12 @@ class TeamService {
     return team;
   }
 
+  /// The team with [code], or null.
+  Future<Team?> findByCode(String code) async {
+    final query = await _teams.where('teamCode', isEqualTo: code.trim().toUpperCase()).limit(1).get();
+    return query.docs.isEmpty ? null : Team.fromFirestore(query.docs.first);
+  }
+
   Future<Team> joinByCode(String code, String eventId, String userId) async {
     final query = await _teams.where('teamCode', isEqualTo: code.trim().toUpperCase()).limit(1).get();
     if (query.docs.isEmpty) throw TeamException('Kein Team mit diesem Code gefunden.', 'not-found');

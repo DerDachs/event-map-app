@@ -71,7 +71,18 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Wähle Fotos aus, zum Beispiel einen Lageplan oder Bilder eines Marktes, um sie hochzuladen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Market Mate zeigt deinen Standort auf der Marktkarte, damit du Stände in deiner Nähe findest. Dein Standort wird nicht gespeichert.</string>
+	<string>Market Mate zeigt deinen Standort auf der Marktkarte und führt dich zu Ständen. Wenn du es einschaltest, sieht dein Team deinen Standort, solange die App offen ist.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.tdwdevelopments.event-map.invite</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>marketmate</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Market Mate nutzt deinen Standort nur, während du die App verwendest, um dich auf der Marktkarte zu zeigen.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
