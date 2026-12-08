@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
     delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
   ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1369,6 +1366,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Freunde geben diesen Code unter „Team“ bei „Mit Code beitreten“ ein.'**
   String get teamCodeHow;
+
+  /// No description provided for @navGuide.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinführen'**
+  String get navGuide;
+
+  /// No description provided for @navTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu {name}'**
+  String navTo(String name);
+
+  /// No description provided for @navDirection0.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Norden'**
+  String get navDirection0;
+
+  /// No description provided for @navDirection1.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Nordosten'**
+  String get navDirection1;
+
+  /// No description provided for @navDirection2.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Osten'**
+  String get navDirection2;
+
+  /// No description provided for @navDirection3.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Südosten'**
+  String get navDirection3;
+
+  /// No description provided for @navDirection4.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Süden'**
+  String get navDirection4;
+
+  /// No description provided for @navDirection5.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Südwesten'**
+  String get navDirection5;
+
+  /// No description provided for @navDirection6.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Westen'**
+  String get navDirection6;
+
+  /// No description provided for @navDirection7.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Nordwesten'**
+  String get navDirection7;
+
+  /// No description provided for @navDistance.
+  ///
+  /// In de, this message translates to:
+  /// **'{distance} {direction}'**
+  String navDistance(String distance, String direction);
+
+  /// No description provided for @navArrived.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist da!'**
+  String get navArrived;
+
+  /// No description provided for @navWaitingForLocation.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche deinen Standort …'**
+  String get navWaitingForLocation;
+
+  /// No description provided for @navStop.
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get navStop;
+
+  /// No description provided for @navOpenMaps.
+  ///
+  /// In de, this message translates to:
+  /// **'In Apple Karten öffnen'**
+  String get navOpenMaps;
+
+  /// No description provided for @locationServicesOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Ortungsdienste sind aus. Schalte sie in den Einstellungen ein.'**
+  String get locationServicesOff;
+
+  /// No description provided for @locationNotAllowed.
+  ///
+  /// In de, this message translates to:
+  /// **'Market Mate darf deinen Standort nicht nutzen. Du kannst das in den Einstellungen ändern.'**
+  String get locationNotAllowed;
+
+  /// No description provided for @openSystemSettings.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get openSystemSettings;
+
+  /// No description provided for @teamShareLocationOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Standort mit dem Team teilen'**
+  String get teamShareLocationOn;
+
+  /// No description provided for @teamShareLocationHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Team sieht dich auf der Marktkarte, solange die App offen ist – höchstens 4 Stunden.'**
+  String get teamShareLocationHint;
+
+  /// No description provided for @teamShareLocationActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Geteilt bis {time} Uhr'**
+  String teamShareLocationActive(String time);
+
+  /// No description provided for @teamFriendsOnMap.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} aus deinem Team auf der Karte'**
+  String teamFriendsOnMap(String count);
+
+  /// No description provided for @teamFriendSeen.
+  ///
+  /// In de, this message translates to:
+  /// **'vor {minutes} Min.'**
+  String teamFriendSeen(String minutes);
+
+  /// No description provided for @teamFriendSeenNow.
+  ///
+  /// In de, this message translates to:
+  /// **'gerade eben'**
+  String get teamFriendSeenNow;
+
+  /// No description provided for @teamFriendHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilt seinen Standort mit eurem Team'**
+  String get teamFriendHint;
+
+  /// No description provided for @teamShareFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Standort konnte nicht geteilt werden: {error}'**
+  String teamShareFailed(String error);
+
+  /// No description provided for @teamInviteShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Freunde einladen'**
+  String get teamInviteShare;
+
+  /// No description provided for @teamInviteShareSubject.
+  ///
+  /// In de, this message translates to:
+  /// **'Komm in mein Team bei Market Mate'**
+  String get teamInviteShareSubject;
+
+  /// No description provided for @inviteJoinTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladung ins Team'**
+  String get inviteJoinTitle;
+
+  /// No description provided for @inviteJoinText.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchtest du dem Team „{team}“ auf dem {market} beitreten?'**
+  String inviteJoinText(String team, String market);
+
+  /// No description provided for @inviteJoinAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Beitreten'**
+  String get inviteJoinAction;
+
+  /// No description provided for @inviteNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Einladung ist nicht mehr gültig. Frag nach einem neuen Link.'**
+  String get inviteNotFound;
+
+  /// No description provided for @inviteAlreadyMember.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist schon in diesem Team.'**
+  String get inviteAlreadyMember;
+
+  /// No description provided for @inviteOtherTeam.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst.'**
+  String get inviteOtherTeam;
 }
 
 class _AppLocalizationsDelegate
