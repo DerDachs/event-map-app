@@ -47,6 +47,7 @@ import 'package:market_mates/features/seasons/providers/season_provider.dart';
 import 'package:market_mates/features/stands/models/stand_style.dart';
 import 'package:market_mates/features/stands/widgets/stand_details_sheet.dart';
 import 'package:market_mates/features/teams/providers/team_provider.dart';
+import 'package:market_mates/features/navigation/widgets/nav_banner.dart';
 import 'package:market_mates/l10n/l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:market_mates/providers/state_provider.dart';
@@ -525,6 +526,146 @@ Widget _standScene(String lang) => Builder(builder: (context) {
       ]);
     });
 
+/// Walking to a friend: the friends' avatars on the market, the dashed way and
+/// the banner on top (the real map needs a device, so the market is drawn).
+Widget _teamMapScene(String lang) => Builder(builder: (context) {
+      final l = context.l10n;
+      const me = Offset(0.50, 0.50);
+      const target = Offset(0.80, 0.215);
+      final friends = [(_people[1], target), (_people[2], const Offset(0.20, 0.445)), (_people[3], const Offset(0.62, 0.075))];
+      return LayoutBuilder(builder: (context, c) {
+        // The drawn market fills the space between the banner and the sheet.
+        final w = c.maxWidth, h = c.maxHeight * 0.80, top = 130.0, mapH = (h - top) / 0.62;
+        Offset at(Offset o) => Offset(o.dx * w, top + o.dy * mapH);
+        return Stack(clipBehavior: Clip.hardEdge, children: [
+          const Positioned.fill(child: ColoredBox(color: BrandColors.sand)),
+          Positioned(left: 0, right: 0, top: top, height: mapH, child: const _MarketIllustration()),
+          Positioned.fill(child: CustomPaint(painter: _DashPainter(at(me), at(target)))),
+          Positioned(
+            left: at(me).dx - 30,
+            top: at(me).dy - 30,
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(color: const Color(0xFF1E88E5).withValues(alpha: 0.18), shape: BoxShape.circle),
+              alignment: Alignment.center,
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1E88E5),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: BrandColors.white, width: 4),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                ),
+              ),
+            ),
+          ),
+          for (final (person, pos) in friends)
+            Positioned(left: at(pos).dx - 45, top: at(pos).dy - 33, width: 90, child: _FriendPin(person)),
+          Positioned(
+            left: 12,
+            right: 12,
+            top: MediaQuery.of(context).padding.top + 8,
+            child: NavBanner(name: 'Jonas', distance: 45, bearing: 50, onStop: () {}, onMaps: () {}),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            top: h - 24,
+            child: Material(
+              color: BrandColors.white,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(color: BrandColors.line, borderRadius: BorderRadius.circular(2)),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(_altstadt.name, style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    Chip(
+                      avatar: const Icon(Icons.group, color: BrandColors.white, size: 18),
+                      label: Text(l.teamFriendsOnMap('3')),
+                      backgroundColor: BrandColors.red,
+                      labelStyle: const TextStyle(color: BrandColors.white, fontWeight: FontWeight.w600),
+                      side: BorderSide.none,
+                    ),
+                    Chip(
+                      avatar: const Icon(Icons.share_location, size: 18),
+                      label: Text(l.teamShareLocationActive('19:30')),
+                    ),
+                  ]),
+                ]),
+              ),
+            ),
+          ),
+        ]);
+      });
+    });
+
+class _FriendPin extends StatelessWidget {
+  const _FriendPin(this.person);
+
+  final UserProfile person;
+
+  @override
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          width: 50,
+          height: 50,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: BrandColors.red,
+            shape: BoxShape.circle,
+            boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 2))],
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: const BoxDecoration(color: BrandColors.white, shape: BoxShape.circle),
+            child: ClipOval(child: Image.asset(person.profilePicture!, fit: BoxFit.cover)),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(color: BrandColors.ink, borderRadius: BorderRadius.circular(10)),
+          child: Text(person.name!,
+              style: const TextStyle(color: BrandColors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+        ),
+      ]);
+}
+
+class _DashPainter extends CustomPainter {
+  _DashPainter(this.from, this.to);
+
+  final Offset from, to;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = BrandColors.red
+      ..strokeWidth = 5
+      ..strokeCap = StrokeCap.round;
+    final d = to - from;
+    final steps = (d.distance / 16).floor();
+    for (var i = 0; i < steps; i++) {
+      final a = from + d * (i / steps), b = from + d * ((i + 0.55) / steps);
+      canvas.drawLine(a, b, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashPainter old) => old.from != from || old.to != to;
+}
+
 // ---------------------------------------------------------------- Rendering
 
 Future<void> _shoot(
@@ -581,7 +722,10 @@ void main() {
   setUpAll(() async {
     HttpOverrides.global = _ImageHttp();
     // Team tab reads whether the location is shared (off in the screenshots).
-    SharedPreferences.setMockInitialValues({});
+    // Team tab: location sharing switched on (until 19:30).
+    SharedPreferences.setMockInitialValues({
+      'share_location_until_t1': DateTime(2099, 11, 20, 19, 30).millisecondsSinceEpoch,
+    });
     await initializeDateFormatting();
   });
 
@@ -635,6 +779,14 @@ void main() {
           lang: lang,
           file: '06_stand',
           screen: _nativeOr(lang, '06_stand', () => _standScene(lang)));
+
+      // Real shadows for the floating banner (flutter_test draws them as outlines).
+      debugDisableShadows = false;
+      await _shoot(tester,
+          lang: lang,
+          file: '07_team_map',
+          screen: _nativeOr(lang, '07_team_map', () => _teamMapScene(lang)));
+      debugDisableShadows = true;
 
       await _shoot(tester,
           lang: lang,

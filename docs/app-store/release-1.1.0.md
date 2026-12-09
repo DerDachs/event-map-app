@@ -1,68 +1,66 @@
 # Version 1.1.0 – „Marktplatz“
 
-Build: **20261124.13** (Commit `6c08259`, gesichert als Branch `release/1.1`).
+Build: **20261208.14** (Commit `5438caf`, PR #29). Vorher geplant war .13 – .14 enthält zusätzlich Team-Standort,
+Navigation zum Stand, Einladung per Link, Bilder im Vollbild und die Anmelde-Korrektur.
 
-## Neuerungen (App Store, Deutsch) – max. 4.000 Zeichen, hier 659
+## Neuerungen (App Store, Deutsch) – max. 4.000 Zeichen, hier 823
 
 ```
-Market Mate sieht neu aus – und du findest schneller, was du suchst.
+Market Mate sieht neu aus – und dein Team findet sich auf dem Markt.
 
-• Die Karte ist jetzt der Markt: Suche, Kategorien und alle Stände auf einen Blick. Unten siehst du sofort, ob gerade geöffnet ist.
-• Tipp auf einen Stand: Angebot, Aktionen und Beschreibung in einer Karte – mit Herz für deine Favoriten.
-• Treffpunkt teilen: Kopier einen Stand und schick ihn deinen Freunden.
-• Neue Startseite mit Marktsuche.
-• Teams: Einladung mit Code kopieren und verschicken.
-• Neue Profilbilder im winterlichen Marktlook.
-• Kurze Einführung beim ersten Start.
-• Der Lageplan des Veranstalters lässt sich wieder über die Karte legen, dazu viele kleine Verbesserungen.
+• Freunde auf der Karte: Teile deinen Standort mit deinem Team und sieh, wo die anderen gerade sind. Freiwillig, nur solange die App offen ist, und nach spätestens 4 Stunden wieder aus.
+• Hinführen: Tipp auf einen Stand oder einen Freund – ein Pfeil zeigt dir Richtung und Entfernung.
+• Freunde einladen: Schick dein Team als persönlichen Link über iMessage, WhatsApp & Co. Ein Tipp, und sie sind dabei.
+• Die Karte ist jetzt der Markt: Suche, Kategorien und alle Stände auf einen Blick – mit Öffnungsstatus.
+• Stände mit Angebot, Aktionen und Herz für deine Favoriten. Bilder lassen sich groß ansehen.
+• Neue Startseite, neue Profilbilder im winterlichen Marktlook und eine kurze Einführung.
+• Anmeldung zuverlässiger, dazu viele kleine Verbesserungen.
 ```
 
 ## What’s New (App Store, English)
 
 ```
-Market Mate has a fresh look – and finds what you’re after faster.
+Market Mate has a fresh look – and your team finds each other at the market.
 
-• The map is now the market: search, categories and every stall at a glance, plus whether it’s open right now.
-• Tap a stall for its offer, specials and description – and a heart for your favourites.
-• Share a meeting point: copy a stall and send it to your friends.
-• New start page with market search.
-• Teams: copy an invitation with the code and send it.
-• New profile pictures with a winter market look.
-• A short intro on first start.
-• The organiser’s site plan can be shown on the map again, plus lots of small improvements.
+• Friends on the map: share your location with your team and see where everyone is. Optional, only while the app is open, and off again after 4 hours at the latest.
+• Take me there: tap a stall or a friend – an arrow shows you the direction and distance.
+• Invite friends: send your team as a personal link via iMessage, WhatsApp and more. One tap and they’re in.
+• The map is now the market: search, categories and every stall at a glance – with opening status.
+• Stalls with their offer, specials and a heart for your favourites. Pictures open full screen.
+• New start page, new winter-market profile pictures and a short intro.
+• More reliable sign-in, plus lots of small improvements.
 ```
 
-## Werbetext (optional ändern, ohne Prüfung)
+## Werbetext (ohne Prüfung änderbar)
 
-DE (136/170):
+DE (max. 170):
 ```
-Neu in 1.1: Die Karte ist der Markt. Tipp auf einen Stand und sieh Angebot und Aktionen – und schick ihn deinen Freunden als Treffpunkt.
+Neu: Sieh deine Freunde auf der Marktkarte und lass dich zum nächsten Glühweinstand führen. Einladen per Link – ein Tipp und alle sind dabei.
 ```
 
-EN (126/170):
+EN (max. 170):
 ```
-New in 1.1: the map is the market. Tap a stall to see its offer and specials – and send it to your friends as a meeting point.
+New: see your friends on the market map and let the app take you to the next mulled-wine stall. Invite by link – one tap and everyone’s in.
 ```
 
 ## Screenshots
 
-Neu gerendert (Workflow „App-Store-Screenshots“) in `docs/app-store/screenshots/<Format>/<de|en>/`:
-01 Startseite, 03 Marktinfos, 04 Team (neue Seite und Avatare), 05 Saisons, **06 Stand-Details (neu)**.
+Gerendert (Workflow „App-Store-Screenshots“) in `docs/app-store/screenshots/<Format>/<de|en>/`:
+01 Startseite, 03 Marktinfos, **04 Team (mit „Standort mit dem Team teilen“ und „Freunde einladen“)**, 05 Saisons,
+06 Stand-Details (jetzt mit „Hinführen“), **07 Team auf der Karte mit Weg zu Jonas (neu)**.
 
-**02 Karte** gibt es nur als echten iPhone-Screenshot – der alte zeigt noch die Tab-Leiste und sollte ersetzt
-werden: Beispielmarkt öffnen, Suche „Crêpes“, Sheet unten eingeklappt. Ablage in
-`tool/store_screenshots/raw/<de|en>/02_map.png`, siehe `docs/app-store/screenshots-nativ.md`.
+02 Karte bleibt ein echter iPhone-Screenshot (siehe `docs/app-store/screenshots-nativ.md`).
 
-Reihenfolge im Store: 01 · 02 · 06 · 03 · 04 · 05.
+Reihenfolge im Store: 01 · 07 · 02 · 06 · 04 · 03 · 05 – Team-Feature gleich als zweites Bild.
 
 ## Vor dem Einreichen
 
-- [ ] Build 20261124.13 in App Store Connect der Version 1.1.0 zuordnen
+- [ ] Build 20261208.14 in App Store Connect der Version 1.1.0 zuordnen (statt .13)
 - [ ] „Neuerungen“ DE/EN einfügen, Beschreibung aus `app-store-texte.md` aktualisieren
-- [ ] Screenshots 01, 03–06 hochladen, 02 neu aufnehmen
-- [ ] Review-Notizen aus `app-store-texte.md` übernehmen (Ablauf hat sich geändert)
+- [ ] Screenshots 01, 03–07 hochladen (04, 06, 07 neu), 02 neu aufnehmen
+- [ ] Review-Notizen aus `app-store-texte.md` übernehmen (Team-Link und Standort ergänzt)
 - [ ] Beispielmarkt „Lichterdorf Musterstadt“ läuft (Admin → Beispielmarkt anlegen, Daten aktuell)
-- [ ] App-Datenschutz: unverändert (Standlisten-Import ist nur für Admins, keine neuen Datentypen)
+- [ ] App-Datenschutz: **Genauer Standort** ergänzen (siehe Tabelle in `app-store-texte.md`)
 
 ## Testen auf TestFlight (Checkliste)
 
