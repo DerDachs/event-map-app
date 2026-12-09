@@ -170,10 +170,11 @@ How to review:
 1. Sign in with the demo account above.
 2. The start page shows the current season, a highlighted market and news. "Lichterdorf Musterstadt" is an example market with invented stalls and texts. It contains no third-party data.
 3. Open the market and tap "To the market map". The map fills the screen: search for a stall (e.g. "Crêpes"), filter by category, tap a stall to see its offer and specials. The sheet at the bottom shows today's opening status and leads to "Info" and "Team".
-4. Under "Team", visitors create a team and copy an invitation with a code for their friends.
+4. Under "Team", visitors create a team and invite friends with a personal link (share sheet) or the code. Opening the link (marketmate.cellarworks.dev/t/CODE) opens the app and asks to join.
+   In the team, "Share location with the team" (off by default) shows your position to your team members on the map for up to 4 hours, only while the app is open. To test with one device, the stand sheet's "Take me there" button guides you to a stall instead.
 5. On first start the app shows three short intro cards (can be skipped).
 
-Location is only used while the app is open, to show the user on the market map. It is not stored or shared.
+Location is only used while the app is open ("When In Use"): to show the user on the market map and guide them to a stall. Only if the user turns on "Share location with the team" is the position stored, visible to members of their team only, and deleted when sharing ends (after 4 hours at the latest). No background location.
 Features for adding and editing markets are only available to our team (admin role) and are not visible to regular users. Before a site plan can be uploaded, the uploader has to confirm that they may use it.
 Accounts can be deleted in the app under Profile > Delete account.
 ```
@@ -188,7 +189,7 @@ Vor dem Einreichen prüfen: Der Beispielmarkt „Lichterdorf Musterstadt“ muss
 
 ## App-Datenschutz (Fragebogen „App Privacy“)
 
-Stand des Codes (November 2026). Kein Tracking, keine Werbung, keine Analyse-Tools.
+Stand des Codes (Dezember 2026, Build 20261208.14). Kein Tracking, keine Werbung, keine Analyse-Tools.
 
 | Datentyp | Erhoben? | Zweck | Mit Identität verknüpft | Tracking |
 |---|---|---|---|---|
@@ -197,10 +198,13 @@ Stand des Codes (November 2026). Kein Tracking, keine Werbung, keine Analyse-Too
 | Kennungen → Nutzer-ID | ja | App-Funktionalität | ja | nein |
 | Nutzerinhalte → Andere Inhalte | ja (Teamnamen, Favoriten) | App-Funktionalität | ja | nein |
 | Nutzerinhalte → Fotos | ja (nur Uploads durch Admins: Marktbilder und Lagepläne, mit Einwilligung des Hochladenden) | App-Funktionalität | ja | nein |
-| Standort | **nein** – wird nur auf dem Gerät für die Karte genutzt | – | – | – |
+| Standort → **Genauer Standort** | **ja** – nur wenn „Standort mit dem Team teilen“ an ist (max. 4 h, danach gelöscht) | App-Funktionalität | ja | nein |
+| Standort → Ungefährer Standort | nein | – | – | – |
 | Diagnose, Nutzungsdaten, Kaufdaten | nein | – | – | – |
 
-Sobald „Standort mit dem Team teilen“ kommt, muss „Genauer Standort“ ergänzt werden.
+„Genauer Standort“ gilt als erhoben, weil die Position bis zu 4 Stunden auf dem Server liegt; Apple zählt alles,
+was länger als für die Anfrage nötig gespeichert wird
+([Apple: App privacy details](https://developer.apple.com/support/app-privacy-on-the-app-store/)).
 
 ---
 
