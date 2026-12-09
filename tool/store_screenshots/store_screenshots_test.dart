@@ -534,11 +534,13 @@ Widget _teamMapScene(String lang) => Builder(builder: (context) {
       const target = Offset(0.80, 0.215);
       final friends = [(_people[1], target), (_people[2], const Offset(0.20, 0.445)), (_people[3], const Offset(0.62, 0.075))];
       return LayoutBuilder(builder: (context, c) {
-        final w = c.maxWidth, h = c.maxHeight * 0.80;
-        Offset at(Offset o) => Offset(o.dx * w, o.dy * h);
-        return Stack(children: [
-          Positioned(left: 0, right: 0, top: 0, height: h, child: const _MarketIllustration()),
-          Positioned(left: 0, right: 0, top: 0, height: h, child: CustomPaint(painter: _DashPainter(at(me), at(target)))),
+        // The drawn market fills the space between the banner and the sheet.
+        final w = c.maxWidth, h = c.maxHeight * 0.80, top = 130.0, mapH = (h - top) / 0.62;
+        Offset at(Offset o) => Offset(o.dx * w, top + o.dy * mapH);
+        return Stack(clipBehavior: Clip.hardEdge, children: [
+          const Positioned.fill(child: ColoredBox(color: BrandColors.sand)),
+          Positioned(left: 0, right: 0, top: top, height: mapH, child: const _MarketIllustration()),
+          Positioned.fill(child: CustomPaint(painter: _DashPainter(at(me), at(target)))),
           Positioned(
             left: at(me).dx - 30,
             top: at(me).dy - 30,
@@ -778,10 +780,13 @@ void main() {
           file: '06_stand',
           screen: _nativeOr(lang, '06_stand', () => _standScene(lang)));
 
+      // Real shadows for the floating banner (flutter_test draws them as outlines).
+      debugDisableShadows = false;
       await _shoot(tester,
           lang: lang,
           file: '07_team_map',
           screen: _nativeOr(lang, '07_team_map', () => _teamMapScene(lang)));
+      debugDisableShadows = true;
 
       await _shoot(tester,
           lang: lang,
