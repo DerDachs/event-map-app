@@ -591,7 +591,7 @@ Widget _teamMapScene(String lang) => Builder(builder: (context) {
                   Wrap(spacing: 8, runSpacing: 8, children: [
                     Chip(
                       avatar: const Icon(Icons.group, color: BrandColors.white, size: 18),
-                      label: Text(l.teamFriendsOnMap(3)),
+                      label: Text(l.teamFriendsOnMap('3')),
                       backgroundColor: BrandColors.red,
                       labelStyle: const TextStyle(color: BrandColors.white, fontWeight: FontWeight.w600),
                       side: BorderSide.none,
