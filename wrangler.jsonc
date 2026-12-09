@@ -7,7 +7,7 @@
   "main": "website-worker/index.js",
   "vars": {
     // App Store page of Market Mate, e.g. https://apps.apple.com/de/app/market-mate/id1234567890
-    "APP_STORE_URL": ""
+    "APP_STORE_URL": "https://apps.apple.com/de/app/market-mate/id6738376194"
   },
   "assets": {
     "directory": "./website",
