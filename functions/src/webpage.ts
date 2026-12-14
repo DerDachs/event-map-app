@@ -9,6 +9,14 @@ const USER_AGENT = "MarketMateBot/1.0 (+https://event-map-app-aab7b.web.app)";
 
 export class WebpageError extends Error {}
 
+/** The IPv4 part of a mapped address, also when written as two hex groups. */
+function mappedIPv4(tail: string): string {
+  const hex = tail.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (!hex) return tail;
+  const [high, low] = [parseInt(hex[1], 16), parseInt(hex[2], 16)];
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
+}
+
 /** True for loopback, private, link-local and other non-public addresses. */
 export function isPrivateAddress(ip: string): boolean {
   if (isIP(ip) === 4) {
@@ -25,7 +33,7 @@ export function isPrivateAddress(ip: string): boolean {
     );
   }
   const v6 = ip.toLowerCase();
-  if (v6.startsWith("::ffff:")) return isPrivateAddress(v6.slice(7));
+  if (v6.startsWith("::ffff:")) return isPrivateAddress(mappedIPv4(v6.slice(7)));
   return v6 === "::" || v6 === "::1" || v6.startsWith("fc") || v6.startsWith("fd") || v6.startsWith("fe8") ||
     v6.startsWith("fe9") || v6.startsWith("fea") || v6.startsWith("feb");
 }
