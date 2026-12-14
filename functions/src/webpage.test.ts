@@ -38,10 +38,11 @@ test("extracts title, text, JSON-LD and images", () => {
 });
 
 test("blocks non-public addresses", () => {
-  for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "::1", "fd00::1", "::ffff:10.0.0.1", "0.0.0.0"]) {
+  for (const ip of ["127.0.0.1", "10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "::1", "fd00::1", "::ffff:10.0.0.1", "0.0.0.0",
+    "::ffff:7f00:1", "::ffff:a00:1", "::ffff:c0a8:101", "::ffff:a9fe:a9fe"]) {
     assert.equal(isPrivateAddress(ip), true, ip);
   }
-  for (const ip of ["8.8.8.8", "142.250.185.110", "2a00:1450:4001:82a::200e"]) {
+  for (const ip of ["8.8.8.8", "142.250.185.110", "2a00:1450:4001:82a::200e", "::ffff:808:808"]) {
     assert.equal(isPrivateAddress(ip), false, ip);
   }
 });
