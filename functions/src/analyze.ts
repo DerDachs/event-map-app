@@ -17,6 +17,7 @@ import {
   type Tile,
   globalToTile,
   insideBox,
+  isTileNoise,
   mergeDetections,
   missingNumbers,
   planTiles,
@@ -254,7 +255,8 @@ export async function analyzePlanImage(
   // 2. Read the stands tile by tile.
   // Without image support the plan cannot be cut up: one tile covers it all.
   const tiles = imaging ? planTiles(size.width, size.height) : planTiles(1, 1);
-  const warnings = [...survey.warnings];
+  const warnings = survey.warnings.filter((w) => !isTileNoise(w));
+  const tileNotes: string[] = [];
   const tileImages = new Map<number, { data: Buffer; type: string }>();
   const prepareTile = async (tile: Tile) => {
     if (!imaging) return { data: source, type: sourceType };
@@ -280,7 +282,9 @@ export async function analyzePlanImage(
         ),
       );
       debug(`tile-${tile.index}.json`, result);
-      for (const note of result.notes) if (!warnings.includes(note)) warnings.push(note);
+      for (const note of result.notes) {
+        if (!isTileNoise(note) && !tileNotes.includes(note)) tileNotes.push(note);
+      }
       return result.stands.map((s) => toDetection(s, tile, size.width, size.height));
     } catch (err) {
       if (err instanceof PlanAnalysisError && err.code === "failed-precondition" && tiles.length === 1) throw err;
@@ -404,6 +408,9 @@ export async function analyzePlanImage(
     });
     debug("review-summary.json", { added, moved: moved.size });
   }
+
+  // Hints from single tiles: few, and only those that are useful for the organiser.
+  warnings.push(...tileNotes.slice(0, 6));
 
   // Legend swatches are not stands.
   if (survey.legendBox) {

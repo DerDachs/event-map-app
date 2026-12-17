@@ -209,3 +209,9 @@ export const insideBox = (box: Box, x: number, y: number) =>
   x <= Math.max(box.x0, box.x1) &&
   y >= Math.min(box.y0, box.y1) &&
   y <= Math.max(box.y0, box.y1);
+
+/** Tile notes that only describe the crop itself or what was left out are of no use to the organiser. */
+export const isTileNoise = (note: string) =>
+  /ausschnitt|kachel|nachbar|angeschnitten|keine (farbigen )?(stände|standwürfel)|nicht als st(?:and|änd)e? (?:erfasst|übernommen)|wurden? nicht (?:als st(?:and|änd)e? )?erfasst/i.test(
+    note,
+  );

@@ -4,6 +4,7 @@ import {
   type Detection,
   globalToTile,
   insideBox,
+  isTileNoise,
   mergeDetections,
   missingNumbers,
   planTiles,
@@ -100,4 +101,11 @@ test("insideBox works with either corner order", () => {
   assert.equal(insideBox({ x0: 800, y0: 900, x1: 1000, y1: 1000 }, 900, 950), true);
   assert.equal(insideBox({ x0: 1000, y0: 1000, x1: 800, y1: 900 }, 900, 950), true);
   assert.equal(insideBox({ x0: 800, y0: 900, x1: 1000, y1: 1000 }, 500, 500), false);
+});
+
+test("tile notes about the crop itself are dropped", () => {
+  assert.equal(isTileNoise("In diesem Ausschnitt sind keine Stände eingezeichnet."), true);
+  assert.equal(isTileNoise("Das Kamerasymbol wurde nicht als Stand erfasst."), true);
+  assert.equal(isTileNoise("Am unteren Kachelrand sind angeschnittene Stände zu sehen."), true);
+  assert.equal(isTileNoise("Roter Block: Farbe nicht in der Legende – Kategorie prüfen."), false);
 });

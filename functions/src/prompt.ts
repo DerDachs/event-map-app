@@ -64,7 +64,10 @@ covers the rest.
 left edge (0) to the right edge (1000), y from the top edge (0) to the bottom edge (1000).
 - number: the number printed at or in the marker, if any. If a stand list is given, use it for the name.
 - ${CATEGORIES}
-- notes: German hints for the organiser (illegible labels, unclear colours), only if relevant.`;
+- notes: at most 3 short German hints for the organiser about things that need a human decision (a block \
+that fits no legend colour, an unclear symbol). Never mention tiles, crops, "Ausschnitt", neighbouring areas \
+or cut-off objects, never say that something is absent or was left out (cameras, U-Bahn signs, QR codes, \
+trees, buildings), and do not repeat what the survey already says. Usually there are no notes.`;
 
 /** Step 3: review of one tile with rings. */
 export const REVIEW_PROMPT = `${PLAN_CONTEXT}
