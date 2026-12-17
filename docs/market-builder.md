@@ -65,18 +65,53 @@ ANTHROPIC_API_KEY=... npm run try-import -- https://www.example.org/weihnachtsma
 
 Seiten, die ihre Inhalte erst per JavaScript im Browser laden, liefern zu wenig Text – dann eine andere Unterseite des Marktes versuchen.
 
+## So liest die KI den Plan
+
+Ein einzelner Aufruf mit dem ganzen Bild verliert kleine bunte Kästchen: Das Bild wird intern
+verkleinert, und es gibt keine Kontrolle. Deshalb läuft die Analyse in drei Schritten
+(`functions/src/analyze.ts`):
+
+1. **Überblick** (ganzer Plan, bei PDFs mit Original-PDF): Zeichenstil der Stände, Legende
+   (Farbe/Symbol → Kategorie), Lage der Legende selbst, nummerierte Standliste, geschätzte
+   Standanzahl und Standnummern-Bereich, Orientierungspunkte.
+2. **Kacheln**: Das Bild wird mit sharp in überlappende Kacheln (je ca. 900 px, 15 % Überlappung)
+   zerlegt und jede Kachel in hoher Auflösung gelesen – mit Legende und Zeichenstil aus Schritt 1.
+   Ausdrücklich gelten auch unbeschriftete bunte Kästchen als Stände. Die Positionen werden zurück
+   auf den Gesamtplan gerechnet und doppelt erkannte Stände aus den Überlappungen zusammengeführt
+   (`tiles.ts`). Kacheln mit 30 oder mehr Ständen (dichte Marktplätze) werden automatisch noch
+   einmal in vier Teile zerlegt und feiner gelesen.
+3. **Prüfrunde** (pro Kachel): Die Kachel wird mit magentafarbenen Ringen um alle bisher gefundenen
+   Stände noch einmal gezeigt; die KI meldet Kästchen ohne Ring (fehlend), Ringe ohne Kästchen
+   (werden als „unsicher“ = gelber Rand markiert, nicht gelöscht) und verrutschte Ringe.
+
+Danach: Legendenfelder werden verworfen, Namen kommen bei Bedarf aus der Standliste, und die App
+zeigt Hinweise, wenn Standnummern fehlen („Standnummern ohne erkannten Stand: 12, 25“) oder deutlich
+weniger Stände erkannt wurden als im Überblick gezählt.
+
+**sharp ist optional:** Ist das Paket nicht installiert, liest die Funktion den Plan wie früher als
+ein Bild (nur mit dem neuen Prompt, ohne Kacheln und Prüfrunde) und schreibt eine Warnung ins Log.
+Aktivieren: `cd functions && npm install sharp`, `package.json` und `package-lock.json` committen.
+
+Fehlersuche: `PLAN_DEBUG_DIR=./debug npm run try-plan -- ./plan.jpg "Ort"` schreibt Überblick,
+Kachelbilder, Prüfbilder (mit Ringen) und alle Zwischenergebnisse als Dateien.
+
 ## Kosten
 
-Eine Analyse ist ein einzelner Claude-Aufruf mit einem Bild (Claude Opus 5.5,
-`effort: high`), je nach Plangröße grob 0,15–0,70 US-$ (überwiegend Ausgabe- und Denk-Tokens). Dazu kommen bis zu 13
-Geocoding-Anfragen. Fällt nur beim Anlegen eines Marktes an.
+Eine Analyse besteht jetzt aus 1 Überblick plus je Kachel einem Lese- und einem Prüfaufruf (Claude
+Opus 5.5; Lesen `effort: high`, Prüfen `medium`). Ein großer Plan hat etwa 6–9 Kacheln, dichte Kacheln kommen
+mit je 4 Teilen dazu – also grob 15–30 Aufrufe statt einem. Die Kosten steigen entsprechend; gemessen ist das noch nicht – bitte mit einem
+echten Plan nachprüfen. Stellschrauben: `review: false` (nur Kacheln), `targetEdge` in `planTiles`
+(größere Kacheln = weniger Aufrufe). Dazu kommen bis zu 13 Geocoding-Anfragen. Fällt nur beim Anlegen
+eines Marktes an.
 
 ## Technik
 
 | Teil | Datei |
 |---|---|
 | Cloud Function `analyzeMarketPlan` (europe-west3) | `functions/src/index.ts` |
-| Claude-Aufruf, Prompt, Ausgabe-Schema | `functions/src/analyze.ts`, `prompt.ts`, `schema.ts` |
+| Ablauf (Überblick, Kacheln, Prüfrunde), Prompts, Ausgabe-Schemas | `functions/src/analyze.ts`, `prompt.ts`, `schema.ts` |
+| Kachel-Geometrie, Zusammenführen, Lücken in der Nummerierung | `functions/src/tiles.ts` (Tests: `tiles.test.ts`, `analyze.test.ts`) |
+| Zuschneiden und Ringe zeichnen (sharp, optional) | `functions/src/imaging.ts` |
 | Geocoding der Orientierungspunkte | `functions/src/geocode.ts` |
 | Import von der Webseite (`importEventFromUrl`) | `functions/src/importEventFunction.ts`, `eventImport.ts`, `webpage.ts` |
 | Umrechnung Plan → GPS (Ähnlichkeitstransformation, Affin nur bei ≥ 4 plausiblen Punkten, Ausreißer-Filter, Feinjustierung; gespeichert als `plan.transform`) | `lib/features/market_builder/services/georeference.dart` |
