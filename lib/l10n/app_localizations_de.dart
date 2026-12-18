@@ -812,7 +812,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get teamShareLocationHint =>
-      'Dein Team sieht dich auf der Marktkarte, solange die App offen ist – höchstens 4 Stunden.';
+      'Dein Team sieht dich auf der Marktkarte, auch wenn die App im Hintergrund läuft oder das Handy gesperrt ist – höchstens 4 Stunden. Dein iPhone zeigt dir dabei den blauen Standort-Hinweis.';
 
   @override
   String teamShareLocationActive(String time) {
@@ -870,4 +870,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageOpen => 'Bild vergrößern';
+
+  @override
+  String get promotionAdLabel => 'Anzeige';
+
+  @override
+  String get promotionVoucherCode => 'Gutscheincode';
+
+  @override
+  String get promotionCopyCode => 'Code kopieren';
+
+  @override
+  String get promotionCodeCopied => 'Code kopiert';
+
+  @override
+  String promotionValidUntil(Object date) {
+    return 'Gültig bis $date';
+  }
 }

@@ -478,7 +478,7 @@
   "locationNotAllowed": "Market Mate darf deinen Standort nicht nutzen. Du kannst das in den Einstellungen ändern.",
   "openSystemSettings": "Einstellungen",
   "teamShareLocationOn": "Standort mit dem Team teilen",
-  "teamShareLocationHint": "Dein Team sieht dich auf der Marktkarte, solange die App offen ist – höchstens 4 Stunden.",
+  "teamShareLocationHint": "Dein Team sieht dich auf der Marktkarte, auch wenn die App im Hintergrund läuft oder das Handy gesperrt ist – höchstens 4 Stunden. Dein iPhone zeigt dir dabei den blauen Standort-Hinweis.",
   "teamShareLocationActive": "Geteilt bis {time} Uhr",
   "@teamShareLocationActive": {
     "placeholders": {
@@ -531,5 +531,15 @@
   "inviteNotFound": "Diese Einladung ist nicht mehr gültig. Frag nach einem neuen Link.",
   "inviteAlreadyMember": "Du bist schon in diesem Team.",
   "inviteOtherTeam": "Du bist auf diesem Markt schon in einem anderen Team. Verlass es zuerst.",
-  "imageOpen": "Bild vergrößern"
+  "imageOpen": "Bild vergrößern",
+  "promotionAdLabel": "Anzeige",
+  "promotionVoucherCode": "Gutscheincode",
+  "promotionCopyCode": "Code kopieren",
+  "promotionCodeCopied": "Code kopiert",
+  "promotionValidUntil": "Gültig bis {date}",
+  "@promotionValidUntil": {
+    "placeholders": {
+      "date": {}
+    }
+  }
 }

@@ -3,10 +3,14 @@
  *
  *   ANTHROPIC_API_KEY=... [GOOGLE_GEOCODING_API_KEY=...] \
  *     npm run try-plan -- ./plan.jpg "Marienplatz, München"
+ *
+ * With PLAN_DEBUG_DIR=./debug the survey, every tile image, the review images
+ * (tiles with rings) and all intermediate JSON are written there - the first
+ * place to look when stands are missed. PLAN_NO_REVIEW=1 skips the review pass.
  */
 import Anthropic from "@anthropic-ai/sdk";
-import { readFileSync } from "node:fs";
-import { extname } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { extname, join } from "node:path";
 import { analyzePlanImage, type SupportedType } from "../analyze.js";
 import { geocodeLandmarks } from "../geocode.js";
 
@@ -29,10 +33,25 @@ if (!mediaType) {
   process.exit(1);
 }
 
+const debugDir = process.env.PLAN_DEBUG_DIR;
+if (debugDir) mkdirSync(debugDir, { recursive: true });
+
 async function main() {
   const started = Date.now();
-  const analysis = await analyzePlanImage(new Anthropic(), readFileSync(file), mediaType, locationHint,
-    pdfPath ? { data: readFileSync(pdfPath), page: Number(process.env.PLAN_PDF_PAGE ?? 1) } : null);
+  const analysis = await analyzePlanImage(
+    new Anthropic(),
+    readFileSync(file),
+    mediaType,
+    locationHint,
+    pdfPath ? { data: readFileSync(pdfPath), page: Number(process.env.PLAN_PDF_PAGE ?? 1) } : null,
+    {
+      review: process.env.PLAN_NO_REVIEW !== "1",
+      onDebug: debugDir
+        ? (name, data) =>
+            writeFileSync(join(debugDir, name), Buffer.isBuffer(data) ? data : JSON.stringify(data, null, 2))
+        : undefined,
+    },
+  );
   console.log(JSON.stringify(analysis, null, 2));
   console.error(
     `\n${analysis.stands.length} stands, ${analysis.landmarks.length} landmarks in ${Math.round((Date.now() - started) / 1000)} s`,

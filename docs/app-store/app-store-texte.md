@@ -171,7 +171,7 @@ How to review:
 2. The start page shows the current season, a highlighted market and news. "Lichterdorf Musterstadt" is an example market with invented stalls and texts. It contains no third-party data.
 3. Open the market and tap "To the market map". The map fills the screen: search for a stall (e.g. "Crêpes"), filter by category, tap a stall to see its offer and specials. The sheet at the bottom shows today's opening status and leads to "Info" and "Team".
 4. Under "Team", visitors create a team and invite friends with a personal link (share sheet) or the code. Opening the link (marketmate.cellarworks.dev/t/CODE) opens the app and asks to join.
-   In the team, "Share location with the team" (off by default) shows your position to your team members on the map for up to 4 hours, only while the app is open. To test with one device, the stand sheet's "Take me there" button guides you to a stall instead.
+   In the team, "Share location with the team" (off by default) shows your position to your team members on the map for up to 4 hours, while sharing, also in the background (blue indicator, max 4 hours). To test with one device, the stand sheet's "Take me there" button guides you to a stall instead.
 5. On first start the app shows three short intro cards (can be skipped).
 
 Location is only used while the app is open ("When In Use"): to show the user on the market map and guide them to a stall. Only if the user turns on "Share location with the team" is the position stored, visible to members of their team only, and deleted when sharing ends (after 4 hours at the latest). No background location.

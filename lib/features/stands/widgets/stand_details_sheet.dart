@@ -10,6 +10,7 @@ import '../../../widgets/favorite_heart.dart';
 import '../../favorites/providers/favorite_provider.dart';
 import '../models/stand_style.dart';
 import '../../../widgets/image_viewer.dart';
+import '../../promotions/widgets/stand_promotion_section.dart';
 
 /// Opens the details of [stand] as a bottom sheet over the market map.
 Future<void> showStandDetails(
@@ -57,6 +58,7 @@ class StandDetailsSheet extends StatelessWidget {
         marketName: marketName,
         controller: controller,
         onNavigate: onNavigate,
+        extra: StandPromotionSection(standId: stand.id),
       ),
     );
   }
@@ -72,6 +74,9 @@ class StandDetailsContent extends ConsumerWidget {
   /// Starts walking directions to the stand; the button shows only when set.
   final VoidCallback? onNavigate;
 
+  /// Shown below the stand's own special, e.g. an ad of the stand operator.
+  final Widget? extra;
+
   const StandDetailsContent({
     super.key,
     required this.stand,
@@ -79,6 +84,7 @@ class StandDetailsContent extends ConsumerWidget {
     required this.marketName,
     this.controller,
     this.onNavigate,
+    this.extra,
   });
 
   @override
@@ -166,6 +172,7 @@ class StandDetailsContent extends ConsumerWidget {
               ),
             ),
           ],
+          if (extra != null) extra!,
           if (stand.description.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text(stand.description, style: text.bodyLarge),
