@@ -1,0 +1,30 @@
+name: Promote to production
+
+# Moves the `production` branch to the commit that went to the App Store,
+# so it always matches the live version. Start manually after a release.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit SHA or branch that was released'
+        required: true
+      version:
+        description: 'Version label for the tag, e.g. 1.2.0-b3'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Move production and tag
+        run: |
+          sha=$(git rev-parse "origin/${{ inputs.ref }}" 2>/dev/null || git rev-parse "${{ inputs.ref }}")
+          git tag -f "store-${{ inputs.version }}" "$sha"
+          git push origin "$sha:refs/heads/production" --force
+          git push origin "store-${{ inputs.version }}" --force

@@ -46,3 +46,10 @@ Firebase-Datei aus. Beide Apps können nebeneinander auf dem iPhone liegen.
    `role` auf `admin` setzen, dann im Admin-Bereich den Beispielmarkt „Lichterdorf Musterstadt“ anlegen.
 
 Offen: Web-App-Vorschauen gegen Dev (braucht die Web-Konfiguration des Dev-Projekts).
+
+## Branch `production`
+
+`production` zeigt immer auf den Commit der aktuell im App Store liegenden Version
+(zurzeit 1.1.0 Build 14, Commit 5438caf). Fehler der Live-Version werden von diesem Branch aus
+behoben (`git switch -c fix/xyz production`), danach per PR nach `main` und `production` zurückführen.
+Nach jedem Store-Release: Workflow „Promote to production“ starten (Commit und Versionslabel angeben).
