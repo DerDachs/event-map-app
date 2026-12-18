@@ -145,6 +145,48 @@ class _TeamView extends ConsumerWidget {
     }
   }
 
+  Future<void> _dissolve(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.teamDissolveTitle),
+        content: Text(context.l10n.teamDissolveText),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.teamDissolve)),
+        ],
+      ),
+    );
+    final uid = ref.read(userProfileProvider).valueOrNull?.uid;
+    if (ok != true || uid == null) return;
+    try {
+      await ref.read(shareUntilProvider(team.id).notifier).stop();
+      await ref.read(teamLocationServiceProvider).stop(team.id, uid).catchError((_) {});
+      await ref.read(teamServiceProvider).dissolve(team);
+    } catch (e) {
+      if (context.mounted) _snack(context, context.l10n.teamDissolveFailed('$e'));
+    }
+  }
+
+  Future<void> _removeMember(BuildContext context, WidgetRef ref, String uid, String name) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.teamRemoveMemberTitle(name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.teamRemoveMemberAction)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(teamServiceProvider).removeMember(team, uid);
+    } catch (e) {
+      if (context.mounted) _snack(context, context.l10n.teamDissolveFailed('$e'));
+    }
+  }
+
   Future<void> _renew(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -316,7 +358,14 @@ class _TeamView extends ConsumerWidget {
                               ),
                             ),
                           )
-                        : null,
+                        : isLeader && m.uid != myUid
+                            ? IconButton(
+                                tooltip: context.l10n.teamRemoveMemberAction,
+                                icon: const Icon(Icons.person_remove_outlined),
+                                onPressed: () =>
+                                    _removeMember(context, ref, m.uid, m.name ?? context.l10n.unknownUser),
+                              )
+                            : null,
                   ),
               ],
             ),
@@ -345,6 +394,13 @@ class _TeamView extends ConsumerWidget {
           label: Text(context.l10n.teamLeave),
           onPressed: () => _leave(context, ref),
         ),
+        if (isLeader)
+          TextButton.icon(
+            style: TextButton.styleFrom(foregroundColor: BrandColors.red),
+            icon: const Icon(Icons.delete_outline),
+            label: Text(context.l10n.teamDissolve),
+            onPressed: () => _dissolve(context, ref),
+          ),
       ],
     );
   }

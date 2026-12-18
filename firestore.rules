@@ -102,7 +102,33 @@ service cloud.firestore {
     }
 
     match /teams/{teamId} {
-      allow read, write: if signedIn();
+      // Reading stays open to signed-in users: joining looks a team up by its code.
+      allow read: if signedIn();
+
+      // A new team starts with its founder as the only member and leader.
+      allow create: if signedIn()
+        && request.resource.data.leaderId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid];
+
+      // The founder may change anything (rename, renew code, remove members,
+      // hand over). Everyone else may only add or remove themselves.
+      allow update: if signedIn() && (
+        resource.data.leaderId == request.auth.uid
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds'])
+            && request.resource.data.leaderId == resource.data.leaderId
+            && (
+              // Join: exactly oneself is added.
+              request.resource.data.memberIds.toSet() == resource.data.memberIds.toSet().union([request.auth.uid].toSet())
+              // Leave: exactly oneself is removed.
+              || request.resource.data.memberIds.toSet() == resource.data.memberIds.toSet().difference([request.auth.uid].toSet())
+            ))
+      );
+
+      // The founder dissolves the team; the last member may delete it by leaving.
+      allow delete: if signedIn() && (
+        resource.data.leaderId == request.auth.uid
+        || resource.data.memberIds == [request.auth.uid]
+      );
 
       // Shared positions: only team members see them, each member writes
       // only their own. Deleted when sharing ends.

@@ -541,5 +541,13 @@
     "placeholders": {
       "date": {}
     }
-  }
+  },
+  "teamDissolve": "Team auflösen",
+  "teamDissolveTitle": "Team auflösen?",
+  "teamDissolveText": "Alle Mitglieder werden entfernt und der Code funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.",
+  "teamDissolveFailed": "Das hat nicht geklappt: {error}",
+  "@teamDissolveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "teamRemoveMemberTitle": "{name} aus dem Team entfernen?",
+  "@teamRemoveMemberTitle": {"placeholders": {"name": {"type": "String"}}},
+  "teamRemoveMemberAction": "Entfernen"
 }

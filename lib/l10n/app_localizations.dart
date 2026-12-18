@@ -1606,6 +1606,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gültig bis {date}'**
   String promotionValidUntil(Object date);
+
+  /// No description provided for @teamDissolve.
+  ///
+  /// In de, this message translates to:
+  /// **'Team auflösen'**
+  String get teamDissolve;
+
+  /// No description provided for @teamDissolveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Team auflösen?'**
+  String get teamDissolveTitle;
+
+  /// No description provided for @teamDissolveText.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Mitglieder werden entfernt und der Code funktioniert nicht mehr. Das lässt sich nicht rückgängig machen.'**
+  String get teamDissolveText;
+
+  /// No description provided for @teamDissolveFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Das hat nicht geklappt: {error}'**
+  String teamDissolveFailed(String error);
+
+  /// No description provided for @teamRemoveMemberTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} aus dem Team entfernen?'**
+  String teamRemoveMemberTitle(String name);
+
+  /// No description provided for @teamRemoveMemberAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get teamRemoveMemberAction;
 }
 
 class _AppLocalizationsDelegate
