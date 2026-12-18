@@ -2,6 +2,6 @@
 "CFBundleDisplayName" = "Market Mate";
 "NSCameraUsageDescription" = "Mit der Kamera kannst du einen Lageplan oder ein Bild des Marktes fotografieren und hochladen.";
 "NSPhotoLibraryUsageDescription" = "Wähle Fotos aus, zum Beispiel einen Lageplan oder Bilder eines Marktes, um sie hochzuladen.";
-"NSLocationWhenInUseUsageDescription" = "Market Mate zeigt deinen Standort auf der Marktkarte, damit du Stände in deiner Nähe findest. Dein Standort wird nicht gespeichert.";
+"NSLocationWhenInUseUsageDescription" = "Market Mate zeigt deinen Standort auf der Marktkarte, damit du Stände in deiner Nähe findest. Beim Teilen mit deinem Team wird er für andere Mitglieder gespeichert, bis du das Teilen beendest.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Market Mate nutzt deinen Standort, um dich auf der Marktkarte zu zeigen – im Hintergrund nur, solange du ihn mit deinem Team teilst.";
 "NSLocationAlwaysUsageDescription" = "Market Mate nutzt deinen Standort, um dich auf der Marktkarte zu zeigen – im Hintergrund nur, solange du ihn mit deinem Team teilst.";

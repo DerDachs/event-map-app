@@ -42,7 +42,8 @@ class TeamLocationService {
         onError: (Object error) {
           subscription?.cancel();
           final retryable = error is FirebaseException && (error.code == 'permission-denied' || error.code == 'unavailable');
-          if (!retryable) {
+          // Give up after a while (e.g. when the user was removed from the team).
+          if (!retryable || failures >= 12) {
             controller.addError(error);
             return;
           }
