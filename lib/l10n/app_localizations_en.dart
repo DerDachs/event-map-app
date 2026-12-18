@@ -882,4 +882,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String promotionValidUntil(Object date) {
     return 'Valid until $date';
   }
+
+  @override
+  String get teamDissolve => 'Dissolve team';
+
+  @override
+  String get teamDissolveTitle => 'Dissolve team?';
+
+  @override
+  String get teamDissolveText =>
+      'All members are removed and the code stops working. This cannot be undone.';
+
+  @override
+  String teamDissolveFailed(String error) {
+    return 'That didn\'t work: $error';
+  }
+
+  @override
+  String teamRemoveMemberTitle(String name) {
+    return 'Remove $name from the team?';
+  }
+
+  @override
+  String get teamRemoveMemberAction => 'Remove';
 }
