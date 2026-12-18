@@ -1484,7 +1484,7 @@ abstract class AppLocalizations {
   /// No description provided for @teamShareLocationHint.
   ///
   /// In de, this message translates to:
-  /// **'Dein Team sieht dich auf der Marktkarte, solange die App offen ist – höchstens 4 Stunden.'**
+  /// **'Dein Team sieht dich auf der Marktkarte, auch wenn die App im Hintergrund läuft oder das Handy gesperrt ist – höchstens 4 Stunden. Dein iPhone zeigt dir dabei den blauen Standort-Hinweis.'**
   String get teamShareLocationHint;
 
   /// No description provided for @teamShareLocationActive.
@@ -1576,6 +1576,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bild vergrößern'**
   String get imageOpen;
+
+  /// No description provided for @promotionAdLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeige'**
+  String get promotionAdLabel;
+
+  /// No description provided for @promotionVoucherCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Gutscheincode'**
+  String get promotionVoucherCode;
+
+  /// No description provided for @promotionCopyCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code kopieren'**
+  String get promotionCopyCode;
+
+  /// No description provided for @promotionCodeCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Code kopiert'**
+  String get promotionCodeCopied;
+
+  /// No description provided for @promotionValidUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig bis {date}'**
+  String promotionValidUntil(Object date);
 }
 
 class _AppLocalizationsDelegate
