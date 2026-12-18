@@ -256,5 +256,13 @@
     "placeholders": {
       "date": {}
     }
-  }
+  },
+  "teamDissolve": "Dissolve team",
+  "teamDissolveTitle": "Dissolve team?",
+  "teamDissolveText": "All members are removed and the code stops working. This cannot be undone.",
+  "teamDissolveFailed": "That didn't work: {error}",
+  "@teamDissolveFailed": {"placeholders": {"error": {"type": "String"}}},
+  "teamRemoveMemberTitle": "Remove {name} from the team?",
+  "@teamRemoveMemberTitle": {"placeholders": {"name": {"type": "String"}}},
+  "teamRemoveMemberAction": "Remove"
 }

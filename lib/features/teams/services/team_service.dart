@@ -103,6 +103,21 @@ class TeamService {
     });
   }
 
+  /// Founder only: removes the whole team.
+  Future<void> dissolve(Team team) async {
+    await _teams.doc(team.id).delete();
+    await _firestore.collection('events').doc(team.eventId).update({
+      'teamIds': FieldValue.arrayRemove([team.id]),
+    });
+  }
+
+  /// Founder only: takes [userId] out of the team.
+  Future<void> removeMember(Team team, String userId) {
+    return _teams.doc(team.id).update({
+      'memberIds': FieldValue.arrayRemove([userId]),
+    });
+  }
+
   Future<List<UserProfile>> fetchMembers(List<String> userIds) async {
     final docs = await Future.wait(userIds.map((id) => _firestore.collection('profiles').doc(id).get()));
     return [
