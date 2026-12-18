@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,10 +20,47 @@ class TeamLocationService {
   CollectionReference<Map<String, dynamic>> _locations(String teamId) =>
       _db.collection('teams').doc(teamId).collection('locations');
 
-  Stream<List<TeamLocation>> watch(String teamId) => _locations(teamId).snapshots().map((snap) => [
-        for (final d in snap.docs)
-          if (TeamLocation.fromMap(d.id, d.data()) case final loc?) loc,
-      ]);
+  /// Live positions. Right after joining a team the server may not know about
+  /// the membership yet and refuses the read ("permission-denied"); a Firestore
+  /// stream ends for good after an error, so this listens again after a short
+  /// wait instead of staying empty until the app is restarted.
+  Stream<List<TeamLocation>> watch(String teamId) {
+    late final StreamController<List<TeamLocation>> controller;
+    StreamSubscription<QuerySnapshot<Map<String, dynamic>>>? subscription;
+    Timer? retry;
+    var failures = 0;
+
+    void listen() {
+      subscription = _locations(teamId).snapshots().listen(
+        (snap) {
+          failures = 0;
+          controller.add([
+            for (final d in snap.docs)
+              if (TeamLocation.fromMap(d.id, d.data()) case final loc?) loc,
+          ]);
+        },
+        onError: (Object error) {
+          subscription?.cancel();
+          final retryable = error is FirebaseException && (error.code == 'permission-denied' || error.code == 'unavailable');
+          if (!retryable) {
+            controller.addError(error);
+            return;
+          }
+          failures++;
+          retry = Timer(Duration(seconds: math.min(2 * failures, 20)), listen);
+        },
+      );
+    }
+
+    controller = StreamController<List<TeamLocation>>(
+      onListen: listen,
+      onCancel: () {
+        retry?.cancel();
+        return subscription?.cancel();
+      },
+    );
+    return controller.stream;
+  }
 
   Future<void> publish({
     required String teamId,

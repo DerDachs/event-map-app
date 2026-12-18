@@ -79,6 +79,28 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Switches for built-but-unreleased features (config/features: promotions).
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Stand operators who may book promotions. Created by admins; the owner
+    // can read their own entry.
+    match /vendors/{vendorId} {
+      allow read: if signedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // Ads and vouchers. Visitors only ever read approved ones (queries must
+    // filter on status == 'active'); only admins write for now.
+    match /promotions/{promotionId} {
+      allow read: if signedIn() && (
+        resource.data.status == 'active' || isAdmin() ||
+        get(/databases/$(database)/documents/vendors/$(resource.data.vendorId)).data.ownerUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
     match /teams/{teamId} {
       allow read, write: if signedIn();
 

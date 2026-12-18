@@ -59,6 +59,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleLocalizations</key>
@@ -71,7 +75,7 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Wähle Fotos aus, zum Beispiel einen Lageplan oder Bilder eines Marktes, um sie hochzuladen.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Market Mate zeigt deinen Standort auf der Marktkarte und führt dich zu Ständen. Wenn du es einschaltest, sieht dein Team deinen Standort, solange die App offen ist.</string>
+	<string>Market Mate zeigt deinen Standort auf der Marktkarte und führt dich zu Ständen. Wenn du es einschaltest, sieht dein Team deinen Standort – auch wenn die App im Hintergrund läuft oder das Handy gesperrt ist. Nach höchstens 4 Stunden endet das von selbst.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -84,8 +88,8 @@
 		</dict>
 	</array>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Market Mate nutzt deinen Standort nur, während du die App verwendest, um dich auf der Marktkarte zu zeigen.</string>
+	<string>Market Mate nutzt deinen Standort, um dich auf der Marktkarte zu zeigen – im Hintergrund nur, solange du ihn mit deinem Team teilst.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Market Mate nutzt deinen Standort nur, während du die App verwendest, um dich auf der Marktkarte zu zeigen.</string>
+	<string>Market Mate nutzt deinen Standort, um dich auf der Marktkarte zu zeigen – im Hintergrund nur, solange du ihn mit deinem Team teilst.</string>
 </dict>
 </plist>

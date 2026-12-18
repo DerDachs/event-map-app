@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
@@ -379,6 +380,7 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
     // Navigation: own position, target (follows a friend), distance.
     final nav = _nav;
     final Position? me = nav == null ? null : ref.watch(myPositionProvider).valueOrNull;
+    final Position? webMe = kIsWeb ? ref.watch(myPositionProvider).valueOrNull : null;
     LatLng? navTarget = nav?.position;
     if (nav?.friendUid != null) {
       final f = friends.where((f) => f.uid == nav!.friendUid).firstOrNull;
@@ -430,6 +432,19 @@ class _MapStandsTabState extends ConsumerState<MapStandsTab> {
               ),
           },
           groundOverlays: {if (_showPlan && _planOverlay != null) _planOverlay!},
+          // The web map has no built-in blue dot, so draw our own.
+          circles: {
+            if (kIsWeb && webMe != null)
+              Circle(
+                circleId: const CircleId('me'),
+                center: LatLng(webMe.latitude, webMe.longitude),
+                radius: 8,
+                fillColor: BrandColors.red.withValues(alpha: 0.9),
+                strokeColor: Colors.white,
+                strokeWidth: 3,
+                zIndex: 10,
+              ),
+          },
           myLocationEnabled: true,
           myLocationButtonEnabled: false,
           mapToolbarEnabled: false,
