@@ -44,6 +44,18 @@ jobs:
         working-directory: functions
         run: npm ci && npm test
 
+      # firebase-tools needs Java 25 for the Firestore emulator.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Firestore rules and team functions
+        run: |
+          npm ci --prefix test-firestore
+          npx --yes firebase-tools@16.0.1 emulators:exec --only firestore --project demo-market-mate \
+            "npm test --prefix test-firestore"
+
       - name: Commit regenerated localizations
         if: github.event_name == 'pull_request'
         run: |

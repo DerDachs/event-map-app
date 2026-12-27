@@ -12,9 +12,11 @@ service cloud.firestore {
         get(/databases/$(database)/documents/profiles/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Users manage their own profile but cannot make themselves admin.
+    // Users manage their own profile but cannot make themselves admin. Profiles
+    // hold email and age, so nobody else reads them; team members get names and
+    // avatars from the teamMembers function.
     match /profiles/{uid} {
-      allow read: if signedIn();
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid &&
         request.resource.data.get('role', 'user') == 'user';
       allow update: if signedIn() && request.auth.uid == uid &&
@@ -42,14 +44,23 @@ service cloud.firestore {
         data.get('plan', null) == old.get('plan', null);
     }
 
-    // Events are created by admins. Visitors may only join (participants)
-    // and link teams (teamIds).
+    // Visitors add or remove only themselves.
+    function changesOnlyOwnParticipation(data, old) {
+      let before = old.get('participants', []).toSet();
+      let after = data.get('participants', []).toSet();
+      return data.diff(old).affectedKeys().hasOnly(['participants']) &&
+        after.difference(before).hasOnly([request.auth.uid]) &&
+        before.difference(after).hasOnly([request.auth.uid]);
+    }
+
+    // Events are created by admins. Visitors may only join and leave
+    // (participants); teamIds is kept by the team functions.
     match /events/{eventId} {
       allow read: if signedIn();
       allow create: if isAdmin() && createsValidPlan(request.resource.data);
       allow delete: if isAdmin();
       allow update: if (isAdmin() && keepsValidPlan(request.resource.data, resource.data)) || (signedIn() &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participants', 'teamIds']));
+        changesOnlyOwnParticipation(request.resource.data, resource.data));
     }
 
     match /stands/{standId} {
@@ -101,8 +112,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Members read their team. Creating, joining, renewing the code and leaving
+    // run in Cloud Functions (functions/src/teams.ts), which check the code.
     match /teams/{teamId} {
-      allow read, write: if signedIn();
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      allow write: if false;
 
       // Shared positions: only team members see them, each member writes
       // only their own. Deleted when sharing ends.

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/profile.dart';
 import '../features/auth/services/session.dart';
+import '../features/teams/providers/team_provider.dart';
 import '../providers/user_provider.dart';
 import '../utils/avatars.dart';
 import '../widgets/profile_menu.dart';
@@ -101,9 +102,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           .where('memberIds', arrayContains: profile.uid)
           .get();
       for (final team in teams.docs) {
-        await team.reference.update({
-          'memberIds': FieldValue.arrayRemove([profile.uid]),
-        });
+        await ref.read(teamServiceProvider).leave(team.id);
       }
       // Leave the markets the user joined, so no user ID stays behind.
       final joined = await firestore

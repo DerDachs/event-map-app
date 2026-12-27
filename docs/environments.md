@@ -53,3 +53,16 @@ Offen: Web-App-Vorschauen gegen Dev (braucht die Web-Konfiguration des Dev-Proje
 (zurzeit 1.1.0 Build 14, Commit 5438caf). Fehler der Live-Version werden von diesem Branch aus
 behoben (`git switch -c fix/xyz production`), danach per PR nach `main` und `production` zurückführen.
 Nach jedem Store-Release: Workflow „Promote to production“ starten (Commit und Versionslabel angeben).
+
+## Reihenfolge bei der Umstellung der Teams auf Cloud Functions
+
+Teams werden nur noch über Cloud Functions geändert (`functions/src/teams.ts`), die Firestore-Regeln
+erlauben der App nur noch das Lesen des eigenen Teams. App-Versionen von vor der Umstellung können
+danach keine Teams mehr anlegen, beitreten oder verlassen und sehen keine Mitgliedernamen.
+
+1. „Firebase deploy“ mit `functions` vom Branch starten (alte Apps laufen unverändert weiter).
+2. PR nach `main` mergen; die Web-App wird dabei automatisch veröffentlicht.
+3. Neue iOS-Version einreichen und freigeben.
+4. „Firebase deploy“ mit `rules` starten. Erst dieser Schritt macht die neuen Regeln wirksam.
+
+Regeln und Functions testet `test-firestore/` gegen den Firestore-Emulator (läuft im Workflow „Flutter Check“).
