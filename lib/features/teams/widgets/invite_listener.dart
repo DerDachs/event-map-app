@@ -61,13 +61,13 @@ class _InviteListenerState extends ConsumerState<InviteListener> {
     if (uid == null || !mounted) return;
     final l = context.l10n;
     final teams = ref.read(teamServiceProvider);
-    final team = await teams.findByCode(code).catchError((_) => null);
+    final team = await teams.previewByCode(code).then<TeamPreview?>((t) => t).catchError((_) => null);
     if (team == null) return _snack(l.inviteNotFound);
     final event = await ref.read(eventServiceProvider).getEventById(team.eventId);
     if (event == null) return _snack(l.inviteNotFound);
     if (!mounted) return;
 
-    if (!team.members.contains(uid)) {
+    if (!team.isMember) {
       final mine = await teams.watchTeamOfUser(event.id, uid).first.catchError((_) => null);
       if (!mounted) return;
       if (mine != null) return _snack(l.inviteOtherTeam);
@@ -86,7 +86,7 @@ class _InviteListenerState extends ConsumerState<InviteListener> {
       if (ok != true) return;
       try {
         await ref.read(eventServiceProvider).joinEvent(event.id, uid);
-        await teams.joinByCode(code, event.id, uid);
+        await teams.joinByCode(code, event.id);
       } on TeamException {
         return _snack(l.inviteNotFound);
       } catch (e) {

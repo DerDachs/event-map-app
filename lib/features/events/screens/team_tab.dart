@@ -50,7 +50,7 @@ class _NoTeam extends ConsumerWidget {
     final uid = ref.read(userProfileProvider).valueOrNull?.uid;
     if (name == null || uid == null) return;
     try {
-      await ref.read(teamServiceProvider).createTeam(event.id, uid, name);
+      await ref.read(teamServiceProvider).createTeam(event.id, name);
     } catch (e) {
       if (context.mounted) _snack(context, context.l10n.teamCreateFailed('$e'));
     }
@@ -68,8 +68,8 @@ class _NoTeam extends ConsumerWidget {
     final uid = ref.read(userProfileProvider).valueOrNull?.uid;
     if (code == null || uid == null) return;
     try {
-      final team = await ref.read(teamServiceProvider).joinByCode(code, event.id, uid);
-      if (context.mounted) _snack(context, context.l10n.teamWelcome(team.name));
+      final teamName = await ref.read(teamServiceProvider).joinByCode(code, event.id);
+      if (context.mounted) _snack(context, context.l10n.teamWelcome(teamName));
     } on TeamException catch (e) {
       if (context.mounted) _snack(context, e.code == 'other-market' ? context.l10n.teamOtherMarket : context.l10n.teamNotFound);
     } catch (e) {
@@ -139,7 +139,7 @@ class _TeamView extends ConsumerWidget {
     try {
       await ref.read(shareUntilProvider(team.id).notifier).stop();
       await ref.read(teamLocationServiceProvider).stop(team.id, uid).catchError((_) {});
-      await ref.read(teamServiceProvider).leave(team, uid);
+      await ref.read(teamServiceProvider).leave(team.id);
     } catch (e) {
       if (context.mounted) _snack(context, context.l10n.teamLeaveFailed('$e'));
     }
@@ -159,7 +159,7 @@ class _TeamView extends ConsumerWidget {
     );
     if (ok != true) return;
     try {
-      await ref.read(teamServiceProvider).renewCode(team);
+      await ref.read(teamServiceProvider).renewCode(team.id);
       if (context.mounted) _snack(context, context.l10n.teamCodeRenewed);
     } catch (e) {
       if (context.mounted) _snack(context, context.l10n.teamRenewFailed('$e'));
@@ -210,7 +210,7 @@ class _TeamView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final shareUntil = ref.watch(shareUntilProvider(team.id));
-    final membersAsync = ref.watch(teamMembersProvider(team.members.join(',')));
+    final membersAsync = ref.watch(teamMembersProvider((teamId: team.id, memberIds: team.members.join(','))));
     final myUid = ref.watch(userProfileProvider).valueOrNull?.uid;
     final isLeader = myUid == team.leaderId;
 
